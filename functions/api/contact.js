@@ -1,6 +1,6 @@
 import { json, ipHash, clean, cleanText, isEmail, tooMany, readJson } from '../../lib/api.js';
 
-const TOPICS = ['sales', 'service', 'parts', 'investor', 'press', 'other'];
+const TOPICS = ['sales', 'service', 'parts', 'custom', 'investor', 'press', 'other'];
 
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return json({ ok: false, error: 'not_configured' }, 503);

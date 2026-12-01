@@ -1,12 +1,12 @@
 """Punegork statik site üreticisi: python3 src/build.py  ->  public/ (TR kök, EN /en/)"""
 import json, pathlib, html as H
-from content import (SPECS, STORY, EMAIL, PRICE_STD, PRICE_LAUNCH,
+from content import (SPECS, SPEC_NOTES, WARRANTY_YEARS, STORY, EMAIL, PRICE_STD, PRICE_LAUNCH,
                      PRICE_STD_TR, PRICE_STD_EN, PRICE_LAUNCH_TR, PRICE_LAUNCH_EN, ADV_TR, ADV_EN)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PUB = ROOT / "public"
 BASE = "https://punegork.com/"
-VER = "20261201s"
+VER = "20261201t"
 
 SLUG = {
   "tr": dict(home="index.html", raven="raven.html", own="sahiplik.html", tech="teknoloji.html",
@@ -78,11 +78,16 @@ def footer(key):
  <a href="{other(key)}" lang="{L("en", "tr")}">{L("English", "Türkçe")}</a></div>
 </div></footer>'''
 
-ORG = {"@context": "https://schema.org", "@type": "Organization", "name": "Punegork", "url": BASE,
-       "logo": BASE + "assets/img/icon-512.png", "email": EMAIL}
+def org():
+    return {"@context": "https://schema.org", "@type": "Organization", "@id": BASE + "#org", "name": "Punegork", "url": BASE,
+            "logo": BASE + "assets/img/icon-512.png", "email": EMAIL,
+            "description": L("Punegork, yüksek performanslı elektrikli araçlar tasarlayan ve üreten bir Türk markasıdır. Mühendislik altyapısı, kurucusunun custom elektrikli scooter, elektrikli tahrik, batarya ve güç elektroniği alanındaki Raven öncesine dayanan tecrübesine dayanır.",
+                             "Punegork is a Turkish brand that designs and builds high-performance electric vehicles. Its engineering rests on its founder's experience in custom electric scooters, electric drive, batteries and power electronics, which predates Raven."),
+            "knowsAbout": ["Electric drive systems", "Battery technology", "Power electronics", "Field-oriented control", "Custom electric vehicle development", "Off-road electric motorcycles"],
+            "areaServed": "TR"}
 
 def page(key, title, desc, body, extra_ld=None, robots="index,follow"):
-    lds = [ORG] + ([extra_ld] if extra_ld else [])
+    lds = [org()] + (extra_ld if isinstance(extra_ld, list) else [extra_ld] if extra_ld else [])
     ld = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in lds)
     full = title if key == "home" else f"{title} | Punegork"
     alt = "" if key == "404" else f'''<link rel="canonical" href="{canon(LANG, key)}">
@@ -165,8 +170,9 @@ def spec_tables():
     out = []
     for idtr, iden, ttr, ten, rows in SPECS:
         trs = "".join(f'<tr><th scope="row">{L(k1, k2)}</th><td>{L(v1, v2)}</td></tr>' for k1, k2, v1, v2 in rows)
-        out.append(f'<table class="spec"><caption>{L(ttr, ten)}</caption><tbody>{trs}</tbody></table>')
-    return '<div class="specs">' + "".join(out) + "</div>"
+        out.append(f'<table class="spec" id="spec-{L(idtr, iden)}"><caption>{L(ttr, ten)}</caption><tbody>{trs}</tbody></table>')
+    notes = "".join(f'<li value="{i}">{L(t, e)}</li>' for i, (t, e) in enumerate(SPEC_NOTES, 1))
+    return '<div class="specs">' + "".join(out) + f'</div><ol class="spec-notes">{notes}</ol>'
 
 
 
@@ -286,6 +292,33 @@ def fardriver_band():
  </div>
 </div></section>'''
 
+def trust_cols():
+    return f'''<div class="cols trust">
+  <div><p class="label">{L("Yerli üretim", "Made in Türkiye")}</p><h3>{L("Parça için beklemezsin.", "No waiting on parts.")}</h3><p class="mute">{L("Raven'a özel parçalar Türkiye'de üretilir. Cıvatalı, modüler şasi sayesinde her parça tek başına değiştirilir.", "Raven-specific parts are made in Türkiye. The bolted, modular chassis lets every part be replaced on its own.")}</p></div>
+  <div><p class="label">{L("Güvence", "Assurance")}</p><h3>{L("1 yıl üretici garantisi.", "1-year manufacturer warranty.")}</h3><p class="mute">{L("Yasal tüketici haklarına ek olarak sunulur.", "Offered in addition to your statutory consumer rights.")}</p></div>
+  <div><p class="label">{L("Kişiselleştirme", "Personalisation")}</p><h3>{L("Sahibine özgü.", "Yours alone.")}</h3><p class="mute">{L("Gövde kapakları, isme özel grafikler ve Raven'a özel parçalar.", "Side covers, personalised graphics and Raven-specific parts.")}</p></div>
+ </div>'''
+
+def personal_band():
+    items = [L("Kişiselleştirilebilir sağ ve sol gövde kapakları", "Personalisable left and right side covers"),
+             L("İsme özel yazı ve grafikler", "Personalised lettering and graphics"),
+             L("FOX 40 maşa dönüşüm kiti", "FOX 40 fork conversion kit"),
+             L("Raven'a özel performans ve estetik parçalar", "Raven-specific performance and styling parts")]
+    return f'''<section class="band an" id="{L("kisisellestirme", "personalisation")}" aria-labelledby="h-pers"><div class="wrap split">
+ <div><p class="label">{L("Kişiselleştirme", "Personalisation")}</p><h2 id="h-pers">{L("Raven'ın karakteri. Senin imzan.", "Raven's character. Your signature.")}</h2>
+  <p class="lead">{L("Raven'ı değiştirmeden, sahibine ait kılan seçkin detaylar.", "Refined details that make a Raven yours, without changing what it is.")}</p></div>
+ <div><ul class="ticks">{"".join(f"<li>{x}</li>" for x in items)}</ul>
+  <p class="mute">{L("Bunun ötesindeki talepler; özel bir renk, tasarım ya da parça, Raven'ın tasarım dili ve mühendislik standartları çerçevesinde değerlendirilir. Her talebi kabul etmeyiz; kabul ettiğimiz her detay Raven'ın kalitesini taşır.", "Requests beyond these, a particular colour, design or part, are considered within Raven's design language and engineering standards. Not every request is accepted; every detail we do accept carries Raven's standard.")}</p>
+  <a class="btn line" href="{a("contact")}">{L("Talebini ilet", "Make a request")} {ARR}</a></div>
+</div></section>'''
+
+def heritage_band(cls="band"):
+    return f'''<section class="{cls}" aria-labelledby="h-her"><div class="wrap split">
+ <div><p class="label">{L("Köken", "Origins")}</p><h2 id="h-her">{L("Raven yeni. Arkasındaki tecrübe değil.", "Raven is new. The experience behind it is not.")}</h2></div>
+ <div><p class="lead">{L("Punegork yeni bir marka. Kurucusu ise Türkiye'deki custom elektrikli scooter camiasının geçmişte öne çıkan isimlerinden biri.", "Punegork is a new brand. Its founder is one of the names that stood out in Türkiye's custom electric scooter scene.")}</p>
+  <p class="mute">{L("Elektrikli tahrik sistemleri, batarya teknolojileri, güç elektroniği ve özel araç geliştirme üzerine Raven'dan çok önce başlayan çalışmalar, bugün Raven'ın her katmanında karşılığını buluyor.", "Work on electric drive systems, battery technology, power electronics and custom vehicle development began long before Raven, and it shows in every layer of it.")}</p></div>
+</div></section>'''
+
 # ---------------- sayfalar ----------------
 def hero_bikes():
     def rider(cls, pfx, ring_ws, alt, hidden):
@@ -331,6 +364,13 @@ def p_home():
  </div>
  <p style="margin-top:34px"><a class="btn line" href="{a("raven")}">{L("Mühendislik ayrıntıları", "Engineering details")} {ARR}</a></p>
 </div></section>
+<section class="band an" aria-labelledby="h-brand"><div class="wrap">
+ <div class="split" style="margin-bottom:44px">
+  <div><p class="label">Punegork</p><h2 id="h-brand">{L("İkinci bakış için tasarlandı.", "Designed for the second look.")}</h2></div>
+  <div><p class="lead">{L("Rakamlar kararı destekler. Raven'ı istemenin sebebi ise başka: tasarımı, karakteri ve sahibine kattığı ayrıcalık.", "The figures support the decision. The reason you want a Raven is something else: its design, its character, and what it says about whoever rides it.")}</p></div>
+ </div>
+ {trust_cols()}
+</div></section>
 {story()}
 {launch_band()}'''
     return page("home", L("Punegork Raven — off-road e-bike", "Punegork Raven — off-road e-bike"),
@@ -341,33 +381,44 @@ def p_raven():
     sec = [(L("batarya", "battery"), L("Batarya", "Battery")), (L("guc-elektronigi", "power-electronics"), L("Güç elektroniği", "Power electronics")),
            (L("tahrik", "drive"), L("Tahrik", "Drive")), (L("sasi", "chassis"), L("Şasi", "Chassis")), (L("suspansiyon", "suspension"), L("Süspansiyon", "Suspension")),
            (L("arka-suspansiyon", "rear-suspension"), L("Link animasyonu", "Linkage in motion")),
+           (L("kisisellestirme", "personalisation"), L("Kişiselleştirme", "Personalisation")),
            (L("ozellikler", "specifications"), L("Teknik özellikler", "Specifications"))]
     sub = '<nav class="subnav" aria-label="' + L("Sayfa bölümleri", "Page sections") + '"><div class="wrap">' + "".join(f'<a href="#{i}">{t}</a>' for i, t in sec) + "</div></nav>"
     body = f'''<section class="phead" style="border:0;padding-bottom:0"><div class="wrap">
  <p class="label">{L("Off-road e-bike", "Off-road e-bike")}</p>
  <div class="cta"><div><h1 class="giant rl-h"><img class="rlogo" src="{img("raven-logo-light.svg")}" alt="Raven" width="3381" height="673"></h1>
  <p class="lead">{L("Modüler alüminyum şasi, entegre 72 V batarya, iki kademeli aktarma, progresif arka süspansiyon. Supermoto ya da Off-Road.", "Modular aluminium chassis, integrated 72 V battery, two-stage drive, progressive rear suspension. Supermoto or Off-Road.")}</p></div>
- <div>{price_block()}<div class="row" style="margin-top:18px"><a class="btn" href="{a("reserve")}">{L("Rezervasyon", "Reserve")} {ARR}</a><a class="btn line" href="#{L("ozellikler", "specifications")}">{L("Özellikler", "Specifications")}</a></div></div></div>
+ <div>{price_block()}<p class="mute" style="margin:12px 0 0;font-size:15px">{L("1 yıl üretici garantisi · Raven'a özel parçalar Türkiye'de üretilir", "1-year manufacturer warranty · Raven-specific parts made in Türkiye")}</p><div class="row" style="margin-top:18px"><a class="btn" href="{a("reserve")}">{L("Rezervasyon", "Reserve")} {ARR}</a><a class="btn line" href="#{L("ozellikler", "specifications")}">{L("Özellikler", "Specifications")}</a></div></div></div>
 </div></section>
 {config(heading=False)}
 {susp_section()}
 {sub}
 {systems()}
+{personal_band()}
 <section class="band rule" id="{L("ozellikler", "specifications")}" aria-labelledby="h-spec"><div class="wrap">
  <div class="cta"><div><p class="label">{L("Teknik özellikler", "Specifications")}</p><h2 id="h-spec">{L("Tüm değerler.", "Every figure.")}</h2></div>
  </div>
  {spec_tables()}
- <p class="mute" style="margin-top:26px;font-size:15px">{L("6061-T6: 276 MPa akma dayanımı, 310 MPa çekme dayanımı, 68,9 GPa elastisite modülü. Raven off-road ve özel kullanım içindir; trafik tescili yoktur.", "6061-T6: 276 MPa yield strength, 310 MPa tensile strength, 68.9 GPa modulus. Raven is built for off-road and private use and is not road registered.")}</p>
+ <p class="mute" style="margin-top:26px;font-size:15px">{L("6061-T6: 276 MPa akma dayanımı, 310 MPa çekme dayanımı, 68,9 GPa elastisite modülü. Raven, arazi, pist ve özel alan kullanımına yönelik off-road sınıfındadır.", "6061-T6: 276 MPa yield strength, 310 MPa tensile strength, 68.9 GPa modulus. Raven belongs to the off-road category, built for terrain, tracks and private land.")}</p>
 </div></section>
 {launch_band()}'''
+    warranty = {"@type": "WarrantyPromise", "durationOfWarranty": {"@type": "QuantitativeValue", "value": WARRANTY_YEARS, "unitCode": "ANN"}}
+    prop = lambda n, v, u=None: {"@type": "PropertyValue", "name": n, "value": v, **({"unitCode": u} if u else {})}
     ld = {"@context": "https://schema.org", "@type": "Product", "name": "Punegork Raven", "brand": {"@type": "Brand", "name": "Punegork"},
-          "description": L("Off-road e-bike: 72 V batarya, modüler 6061-T6 alüminyum şasi, progresif arka süspansiyon.", "Off-road e-bike: 72 V battery, modular 6061-T6 aluminium chassis, progressive rear suspension."),
-          "image": BASE + "assets/img/og-raven.png", "category": "Electric bike",
+          "manufacturer": {"@id": BASE + "#org"},
+          "description": L("Off-road e-bike: 72 V batarya, modüler cıvatalı 6061-T6 alüminyum şasi, progresif arka süspansiyon. 1 yıl üretici garantisi; Raven'a özel parçalar Türkiye'de üretilir ve yedek parçalar yurt içinden temin edilir. Gövde kapakları, isme özel grafikler, FOX 40 maşa kiti ve Raven'a özel parçalarla kişiselleştirilebilir.",
+                          "Off-road e-bike: 72 V battery, modular bolted 6061-T6 aluminium chassis, progressive rear suspension. 1-year manufacturer warranty; Raven-specific parts are made in Türkiye and spare parts are supplied domestically. Personalisable with side covers, personalised graphics, a FOX 40 fork kit and Raven-specific parts."),
+          "image": BASE + "assets/img/og-raven.png", "category": "Off-road electric motorcycle",
+          "countryOfAssembly": "TR",
+          "additionalProperty": [prop(L("Azami hız", "Top speed"), 103, "KMH"), prop(L("Batarya gerilimi", "Battery voltage"), 72, "VLT"),
+                                 prop(L("Batarya enerjisi", "Battery energy"), 3.6, "KWH"), prop(L("Toplam ağırlık", "Total weight"), 65, "KGM"),
+                                 prop(L("Kullanım sınıfı", "Use category"), L("Off-road; arazi, pist ve özel alan", "Off-road; terrain, tracks and private land"))],
           "offers": {"@type": "Offer", "price": str(PRICE_LAUNCH), "priceCurrency": "TRY", "availability": "https://schema.org/PreOrder", "url": canon(LANG, "reserve"),
+                     "warranty": warranty,
                      "priceSpecification": {"@type": "PriceSpecification", "price": str(PRICE_LAUNCH), "priceCurrency": "TRY"}}}
     return page("raven", L("Raven — teknik özellikler ve konfigürasyonlar", "Raven — specifications and configurations"),
-                L("Raven off-road e-bike: 72 V 50 Ah, FOC, 4,61:1 iki kademeli aktarma, 8 mm 6061-T6 modüler şasi, progresif link. Supermoto 16″ ve Off-Road 17″.",
-                  "Raven off-road e-bike: 72 V 50 Ah, FOC, 4.61:1 two-stage drive, 8 mm 6061-T6 modular chassis, progressive linkage. Supermoto 16″ and Off-Road 17″."), body, ld)
+                L("Raven off-road e-bike: 72 V 50 Ah, FOC, 103 km/sa azami hız, 8 mm 6061-T6 modüler şasi, progresif link. 1 yıl üretici garantisi, Türkiye'de üretilen parçalar, kişiselleştirme.",
+                  "Raven off-road e-bike: 72 V 50 Ah, FOC, 103 km/h top speed, 8 mm 6061-T6 modular chassis, progressive linkage. 1-year manufacturer warranty, parts made in Türkiye, personalisation."), body, ld)
 
 def p_own():
     steps = [
@@ -386,13 +437,20 @@ def p_own():
  <a class="btn line" href="{a("portal")}">{L("Sahip girişi", "Owner access")} {ARR}</a></div>
  <div><ol class="steps">{"".join(f"<li><h4>{t}</h4><p>{d}</p></li>" for t, d in steps)}</ol></div>
 </div></section>
+<section class="band rule"><div class="wrap">
+ <div class="split" style="margin-bottom:44px">
+  <div><p class="label">{L("Güvence", "Assurance")}</p><h2>{L("Sahip olmak, arkasında durulan bir araçla başlar.", "Ownership starts with a machine someone stands behind.")}</h2></div>
+  <div><p class="lead">{L("Raven 1 yıl üretici garantisiyle teslim edilir. Raven'a özel parçalar Türkiye'de üretildiği için onarım, yurt dışından parça beklemeden yapılır.", "Raven is delivered with a 1-year manufacturer warranty. Raven-specific parts are made in Türkiye, so repairs never wait on imports.")}</p></div>
+ </div>
+ {trust_cols()}
+</div></section>
 <section class="band an"><div class="wrap split">
  <div><p class="label">{L("Topluluk", "Community")}</p><h2>{L("Raven sahipleri.", "Raven owners.")}</h2></div>
  <div><p class="lead">{L("Sahiplere özel sürüş günleri ve buluşmalar. Profilinden katılım tercihini açan sahipler ilk davet edilecek.", "Owner-only ride days and meet-ups. Owners who opt in from their profile are invited first.")}</p></div>
 </div></section>
 {launch_band()}'''
     return page("own", L("Sahiplik", "Ownership"),
-                L("Raven sahipliği: üretim takibi, servis geçmişi ve topluluk tercihiyle dijital araç profili.", "Raven ownership: a digital vehicle profile with build tracking, service history and community opt-in."), body)
+                L("Raven sahipliği: 1 yıl üretici garantisi, Türkiye'de üretilen yedek parçalar, kişiselleştirme ve üretim takibi ile servis geçmişini içeren dijital araç profili.", "Raven ownership: a 1-year manufacturer warranty, spare parts made in Türkiye, personalisation, and a digital vehicle profile with build tracking and service history."), body)
 
 def p_portal():
     body = phead(L("Sahip girişi", "Owner access"), L("Dijital araç profili.", "Digital vehicle profile."),
@@ -417,19 +475,31 @@ def p_tech():
   <div><p class="label">{L("Yapı", "Structure")}</p><h3>{L("Şasi ve kinematik", "Chassis and kinematics")}</h3><p class="mute">{L("Şasi düz alüminyum plakadan kesilmiş ve cıvatayla birleştirilmiştir. Her parça tek başına değiştirilebilir. Mafsallarda cıvata ön yükü dönen parçaya değil, sabit gövdeye bindirilmiştir.", "The chassis is cut from flat aluminium plate and bolted together. Every part replaces on its own. At every pivot, bolt preload is carried by the fixed structure, never by the moving part.")}</p></div>
  </div>
  <p style="margin-top:40px"><a class="btn line" href="{a("raven", "#" + L("ozellikler", "specifications"))}">{L("Teknik özellikler", "Specifications")} {ARR}</a></p>
-</div></section>'''
+</div></section>
+<section class="band an" id="{L("yerli-uretim", "made-in-turkiye")}" aria-labelledby="h-prod"><div class="wrap split">
+ <div><p class="label">{L("Yerli üretim ve onarılabilirlik", "Local production and serviceability")}</p><h2 id="h-prod">{L("Tasarımı bize ait. Parçası burada.", "Designed by us. Made here.")}</h2></div>
+ <div><p class="lead">{L("Raven'ın özgün mekanik tasarımı Punegork'a aittir. Raven'a özel tasarlanan parçalar Türkiye'de üretilir.", "Raven's original mechanical design belongs to Punegork. Every part designed specifically for Raven is made in Türkiye.")}</p>
+  <p class="mute">{L("Tamamen cıvatalı ve modüler şasi mimarisi sayesinde parçalar birbirinden bağımsız değiştirilir. Raven'a özel bir yedek parça için yurt dışından ithalat beklemezsin: onarım hızlı, parça erişimi kolay.", "A fully bolted, modular chassis architecture means parts are replaced independently. A Raven-specific spare never waits on an import: repairs are quick and parts are close at hand.")}</p></div>
+</div></section>
+{heritage_band("band rule")}'''
     return page("tech", L("Mühendislik ve teknoloji", "Engineering and technology"),
-                L("Raven'ın batarya sistemi, güç elektroniği ve FOC, şasi ve süspansiyon kinematiği.", "Raven's battery system, power electronics and FOC, chassis and suspension kinematics."), body)
+                L("Raven'ın batarya sistemi, güç elektroniği ve FOC, şasi ve süspansiyon kinematiği; Türkiye'de üretilen parçalar ve onarılabilir modüler mimari.", "Raven's battery system, power electronics and FOC, chassis and suspension kinematics; parts made in Türkiye and a serviceable modular architecture."), body)
 
 
 def p_about():
     body = phead(L("Hakkımızda", "About"), L("Punegork.", "Punegork."),
-                 L("Yüksek performanslı elektrikli araçlar tasarlıyor ve üretiyoruz.", "Designs and builds high-performance electric vehicles.")) + f'''
+                 L("Yüksek performanslı elektrikli araçlar tasarlıyor ve üretiyoruz.", "We design and build high-performance electric vehicles.")) + f'''
+{heritage_band()}
+<section class="band rule" aria-labelledby="h-id"><div class="wrap split">
+ <div><p class="label">{L("Kimlik", "Identity")}</p><h2 id="h-id">{L("Kimseye benzemek zorunda değil.", "It doesn't have to look like anything else.")}</h2></div>
+ <div><p class="lead">{L("Raven, dönüp ikinci kez bakılan ve hakkında soru sorulan bir araç olarak tasarlandı.", "Raven was designed to earn a second look and start a conversation.")}</p>
+  <p class="mute">{L("Onu bir yaş grubu ya da meslek değil, kendi tarzını seçen insanlar sürer. Arkadaşlarıyla patikaya çıkan da, haftasonunu kendine ayıran bir yönetici de Raven'da aynı şeyi bulur: tasarım, karakter ve kimseyle paylaşmak zorunda olmadığı bir zevk.", "It isn't ridden by an age group or a profession, but by people who choose their own way. Whether you're on the trail with friends or a CEO keeping the weekend for yourself, Raven offers the same thing: design, character, and a taste you don't have to share with anyone.")}</p></div>
+</div></section>
 <section class="band an"><div class="wrap">
  <h2>{L("İlkelerimiz.", "Our principles.")}</h2>
  <div class="cols" style="margin-top:30px">
   <div><h3>{L("Rakamların arkasındayız", "We stand behind every figure")}</h3><p class="mute">{L("Yayınladığımız her değer Raven'ın kendisine aittir.", "Every figure we publish belongs to Raven itself.")}</p></div>
-  <div><h3>{L("Sökülebilir, onarılabilir", "Serviceable by design")}</h3><p class="mute">{L("Cıvatalı yapı, standart parçalar. Hasar gören parça tek başına değiştirilebilir.", "Bolted construction, standard parts. A damaged part replaces on its own.")}</p></div>
+  <div><h3>{L("Sökülebilir, onarılabilir", "Serviceable by design")}</h3><p class="mute">{L("Cıvatalı yapı, Türkiye'de üretilen Raven'a özel parçalar. Hasar gören parça tek başına değiştirilir.", "Bolted construction and Raven-specific parts made in Türkiye. A damaged part replaces on its own.")}</p></div>
   <div><h3>{L("Veri sende kalır", "Your data stays yours")}</h3><p class="mute">{L("Sitemiz çerez veya takip kodu kullanmaz.", "Our site uses no cookies or tracking.")}</p></div>
  </div>
 </div></section>
@@ -437,7 +507,7 @@ def p_about():
  <div><h2>{L("Bize yazın.", "Write to us.")}</h2><p class="lead">{L("Müşteri, tedarikçi, yatırımcı ya da iş ortağı olarak.", "As a customer, supplier, investor or partner.")}</p></div>
  <div class="row"><a class="btn" href="{a("contact")}">{L("İletişim", "Contact")} {ARR}</a></div>
 </div></section>'''
-    return page("about", L("Hakkımızda", "About"), L("Punegork, yüksek performanslı elektrikli araçlar tasarlıyor ve üretiyor.", "Punegork designs and builds high-performance electric vehicles."), body)
+    return page("about", L("Hakkımızda", "About"), L("Punegork, yüksek performanslı elektrikli araçlar tasarlıyor ve üretiyor. Mühendisliği, kurucusunun custom elektrikli scooter, tahrik, batarya ve güç elektroniği alanındaki tecrübesine dayanır.", "Punegork designs and builds high-performance electric vehicles, drawing on its founder's experience in custom electric scooters, drive systems, batteries and power electronics."), body)
 
 def fld(id_, label, kind="text", req=True, opts=None, ac=None):
     r = " required" if req else ""
@@ -480,8 +550,8 @@ def p_reserve():
   {units()}
   <p class="status-line" data-launch-line aria-live="polite">{L("Güncel durum yükleniyor.", "Loading current status.")}</p>
   <h3 style="margin-top:44px">{L("Her lansman Raven'ı ile", "Every launch Raven comes with")}</h3>
-  <ul class="ticks"><li>{L("Üretim takibi ve servis geçmişiyle dijital araç profili", "A digital vehicle profile with build tracking and service history")}</li></ul>
-  <p class="mute" style="font-size:15px">{L("Raven off-road ve özel kullanım içindir; trafik tescili yoktur.", "Raven is for off-road and private use and is not road registered.")}</p>
+  <ul class="ticks"><li>{L("1 yıl üretici garantisi", "A 1-year manufacturer warranty")}</li><li>{L("Türkiye'de üretilen, ithalat beklemeyen Raven'a özel yedek parçalar", "Raven-specific spare parts made in Türkiye, with no import wait")}</li><li>{L("Üretim takibi ve servis geçmişiyle dijital araç profili", "A digital vehicle profile with build tracking and service history")}</li></ul>
+  <p class="mute" style="font-size:15px">{L("Raven, arazi, pist ve özel alan kullanımına yönelik off-road sınıfındadır.", "Raven belongs to the off-road category, built for terrain, tracks and private land.")}</p>
  </div>
  <div>{form}</div>
 </div></section>'''
@@ -494,7 +564,7 @@ def p_contact():
  <h2 style="font-size:clamp(28px,3vw,40px)">{L("Mesaj gönderin", "Send a message")}</h2>
  <div class="grid2">{fld("name", L("Ad soyad", "Full name"), ac="name")}{fld("email", L("E-posta", "Email"), "email", ac="email")}</div>
  <div class="grid2">{fld("phone", L("Telefon", "Phone"), "tel", req=False, ac="tel")}
- {fld("topic", L("Konu", "Topic"), "select", opts=[("sales", L("Raven ve satış", "Raven and sales")), ("service", L("Servis ve bakım", "Service and maintenance")), ("parts", L("Yedek parça", "Spare parts")), ("investor", L("Yatırım ve iş birliği", "Investment and partnership")), ("press", L("Basın", "Press")), ("other", L("Diğer", "Other"))])}</div>
+ {fld("topic", L("Konu", "Topic"), "select", opts=[("sales", L("Raven ve satış", "Raven and sales")), ("service", L("Servis ve bakım", "Service and maintenance")), ("parts", L("Yedek parça", "Spare parts")), ("custom", L("Kişiselleştirme", "Personalisation")), ("investor", L("Yatırım ve iş birliği", "Investment and partnership")), ("press", L("Basın", "Press")), ("other", L("Diğer", "Other"))])}</div>
  {fld("message", L("Mesajınız", "Your message"), "textarea")}
  {HONEYPOT}
  {consent("kvkk-c")}
@@ -502,7 +572,7 @@ def p_contact():
  <div class="msg" tabindex="-1" role="status"></div>
 </form>'''
     body = phead(L("İletişim ve destek", "Contact and support"), L("Konuşalım.", "Let's talk."),
-                 L("Satış, servis, yedek parça, yatırım ve basın.", "Sales, service, spare parts, investment and press.")) + f'''
+                 L("Satış, servis, yedek parça, kişiselleştirme, yatırım ve basın.", "Sales, service, spare parts, personalisation, investment and press.")) + f'''
 <section class="band tight"><div class="wrap split">
  <div>
   <h3>{L("E-posta", "Email")}</h3><p><a href="mailto:{EMAIL}">{EMAIL}</a></p>
@@ -516,28 +586,35 @@ def p_contact():
 
 FAQ = [
  (("Rezervasyon nasıl işler?", "How does reservation work?"),
-  ("Başvuru formunu doldurursunuz; ücretsiz ve bağlayıcı değildir. Görüşmede konfigürasyonu ve teslim takvimini belirleriz. Fiyat, ödeme planı ve garanti yazılı sözleşmeyle kesinleşir.",
-   "You submit the application; it is free and non-binding. In a consultation we set the configuration and delivery schedule. Price, payment schedule and warranty are fixed in a written agreement.")),
+  ("Başvuru formunu doldurursunuz; ücretsiz ve bağlayıcı değildir. Görüşmede konfigürasyonu ve teslim takvimini belirleriz. Fiyat, ödeme planı ve teslim koşulları yazılı sözleşmeyle kesinleşir.",
+   "You submit the application; it is free and non-binding. In a consultation we set the configuration and delivery schedule. Price, payment schedule and delivery terms are fixed in a written agreement.")),
  (("Lansman serisi nedir, fiyatı nedir?", "What is the launch series and its price?"),
   ("Lansman serisi 9 adetle sınırlıdır. Lansman fiyatı 230.000 TL, standart fiyat 300.000 TL. Lansman fiyatı yalnızca bu dokuz araca aittir.",
    "The launch series is limited to 9 units. Launch price TRY 230,000, standard price TRY 300,000. The launch price belongs to these nine units alone.")),
  (("Supermoto ile Off-Road arasındaki fark nedir?", "What is the difference between Supermoto and Off-Road?"),
   ("Şasi, batarya ve aktarma aynıdır. Supermoto; 1.60×16 ön ve 1.85×16 arka telli jantları ve supermoto lastikleriyle sert zemin ve pist için. Off-Road; 17 inç telli jantları ve dişli lastikleriyle toprak, çakıl ve patika için.",
    "Chassis, battery and drivetrain are identical. Supermoto runs 1.60×16 front and 1.85×16 rear spoked rims with supermoto tyres, for hard ground and track. Off-Road runs 17-inch spoked rims with knobby tyres, for dirt, gravel and trail.")),
- (("Raven ile trafiğe çıkılabilir mi?", "Is Raven road legal?"),
-  ("Hayır. Raven off-road ve özel kullanım için üretilmiştir; trafik tescili yoktur ve kamuya açık yollarda kullanılamaz. Arazide, pistte ve izinli özel alanlarda, kask ve koruyucu ekipmanla sürülür.",
-   "No. Raven is built for off-road and private use; it is not road registered and may not be ridden on public roads. Ride it off-road, on track and on permitted private land, with a helmet and protective gear.")),
+ (("Raven hangi kullanım sınıfında? Trafiğe çıkabilir mi?", "What category is Raven in? Can it be ridden on public roads?"),
+  ("Raven, arazi, pist ve özel alan kullanımı için tasarlanmış bir off-road e-bike'tır. Bu sınıftaki off-road araçlar gibi trafik tescili kapsamında değildir; kamuya açık yollarda değil, arazide, pistte ve izinli özel alanlarda, kask ve koruyucu ekipmanla sürülür.",
+   "Raven is an off-road e-bike designed for terrain, tracks and private land. Like other machines in the off-road category, it falls outside road registration; it is ridden off-road, on track and on permitted private land rather than on public roads, with a helmet and protective gear.")),
  (("Menzil ve azami hız nedir?", "What are the range and top speed?"),
-  ("Menzil ekonomik sürüşte 160–220 km, asfaltta 85–105 km, arazide 45–80 km. Azami hız 103 km/sa; elektronik hız limiti 25 km/sa.",
-   "Range is 160–220 km in economy riding, 85–105 km on tarmac and 45–80 km off-road. Top speed is 103 km/h; the electronic speed limit is 25 km/h.")),
+  ("Menzil ekonomik sürüşte 160–220 km, asfaltta 85–105 km, arazide 45–80 km. Azami hız 103 km/sa; bu değer sürücü ağırlığına ve sürüş koşullarına bağlı olarak artabilir veya azalabilir.",
+   "Range is 160–220 km in economy riding, 85–105 km on tarmac and 45–80 km off-road. Top speed is 103 km/h; this may rise or fall depending on rider weight and riding conditions.")),
  (("Dijital araç profili nedir?", "What is the digital vehicle profile?"),
   ("Size özel bir erişim koduyla açılan sayfadır. Aracınızın üretim aşamasını, araç bilgilerini ve servis geçmişini gösterir. Topluluk etkinlikleri için katılım tercihinizi de buradan yönetirsiniz.",
    "A page opened with your private access code. It shows your vehicle's build stage, vehicle details and service history, and lets you manage your opt-in for community events.")),
- (("Servis ve yedek parça nasıl sağlanıyor?", "How do service and spare parts work?"),
-  ("Raven tamamen cıvatalıdır; standart rulman, bağlantı elemanı ve zincir kullanılmıştır. Hasar gören parça tek başına değiştirilebilir. Servis kayıtları dijital araç profilinize işlenecek.",
-   "Raven is fully bolted and runs standard bearings, fasteners and chain. A damaged part replaces on its own, and every service is logged in your digital vehicle profile.")),
+ (("Raven nerede üretiliyor? Yedek parça bulmak zor mu?", "Where is Raven made? Are spare parts hard to get?"),
+  ("Raven'ın özgün mekanik tasarımı Punegork'a aittir ve Raven'a özel tasarlanan parçalar Türkiye'de üretilir. Bu parçalar için yurt dışından ithalat beklemeniz gerekmez. Tamamen cıvatalı ve modüler şasi sayesinde her parça bağımsız olarak değiştirilir; rulman, bağlantı elemanı ve zincir gibi parçalar standarttır. Servis kayıtları dijital araç profilinize işlenir.",
+   "Raven's original mechanical design belongs to Punegork, and every part designed specifically for Raven is made in Türkiye, so there is no import wait for them. The fully bolted, modular chassis lets each part be replaced independently, and bearings, fasteners and chain are standard. Service records are logged in your digital vehicle profile.")),
  (("Garanti var mı?", "Is there a warranty?"),
-  ("Garanti kapsamı ve süresi lansman serisi sözleşmesinde yazılı olarak belirtilir.", "Warranty scope and duration are set out in writing in the launch series agreement.")),
+  ("Evet. Raven 1 yıl üretici garantisiyle sunulur. Garanti koşulları satış sözleşmesinde ve garanti belgesinde yazılıdır. Bu garanti, tüketici mevzuatından doğan yasal haklarınıza ek olarak verilir ve bu hakları sınırlamaz.",
+   "Yes. Raven comes with a 1-year manufacturer warranty. Its terms are set out in the sales agreement and warranty certificate. The warranty is given in addition to your statutory consumer rights and does not limit them.")),
+ (("Raven kişiselleştirilebilir mi?", "Can Raven be personalised?"),
+  ("Evet. Sağ ve sol gövde kapakları, isme özel yazı ve grafikler, FOX 40 maşa dönüşüm kiti ve Raven'a özel performans ve estetik parçalar sunulur. Bunların ötesindeki özel renk, tasarım veya parça talepleri, Raven'ın tasarım dili ve mühendislik standartları çerçevesinde değerlendirilir; her talebin karşılanması taahhüt edilmez.",
+   "Yes. Left and right side covers, personalised lettering and graphics, a FOX 40 fork conversion kit and Raven-specific performance and styling parts are available. Requests beyond these, for a particular colour, design or part, are considered within Raven's design language and engineering standards; not every request can be accepted.")),
+ (("Punegork kimdir?", "Who is Punegork?"),
+  ("Punegork, yüksek performanslı elektrikli araçlar tasarlayan ve üreten yeni bir markadır. Kurucusu, Türkiye'deki custom elektrikli scooter camiasının geçmişte öne çıkan isimlerinden biridir; elektrikli tahrik sistemleri, batarya teknolojileri, güç elektroniği ve özel araç geliştirme alanındaki tecrübesi Raven'dan öncesine dayanır.",
+   "Punegork is a new brand that designs and builds high-performance electric vehicles. Its founder is one of the names that stood out in Türkiye's custom electric scooter scene, with experience in electric drive systems, battery technology, power electronics and custom vehicle development that predates Raven.")),
  (("Kişisel verilerim nasıl kullanılıyor?", "How is my personal data used?"),
   ("Yalnızca başvurunuzu değerlendirmek, sizinle iletişim kurmak ve araç profilinizi yürütmek için. Çerez, analitik veya takip kodu kullanılmaz. Ayrıntılar Gizlilik ve KVKK sayfasındadır.",
    "Only to assess your request, contact you and, if you are an owner, run your vehicle profile. No cookies, analytics or tracking. Details on the privacy page.")),
@@ -548,7 +625,7 @@ def p_faq():
     body = phead(L("Destek", "Support"), L("Sıkça sorulan sorular.", "Frequently asked questions."), L("Raven, lansman serisi ve sahiplik hakkında.", "About Raven, the launch series and ownership.")) + \
         f'<section class="band tight"><div class="wrap split"><div class="faq">{items}</div><div><h3>{L("Yanıtını bulamadın mı?", "Didn’t find your answer?")}</h3><p class="mute">{L("Bize yazın, ekibimiz yanıtlasın.", "Write to us and our team will reply.")}</p><a class="btn" href="{a("contact")}">{L("İletişim", "Contact")} {ARR}</a></div></div></section>'
     ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": L(*q), "acceptedAnswer": {"@type": "Answer", "text": L(*ans)}} for q, ans in FAQ]}
-    return page("faq", L("Sıkça sorulan sorular", "FAQ"), L("Raven rezervasyonu, lansman serisi fiyatı, Supermoto ve Off-Road, sahiplik, servis ve garanti hakkında sorular.", "Questions about Raven reservations, launch pricing, Supermoto and Off-Road, ownership, service and warranty."), body, ld)
+    return page("faq", L("Sıkça sorulan sorular", "FAQ"), L("Raven rezervasyonu, lansman fiyatı, Supermoto ve Off-Road, 1 yıl garanti, yerli üretim ve yedek parça, kişiselleştirme ve Punegork hakkında sorular.", "Questions about Raven reservations, launch pricing, Supermoto and Off-Road, the 1-year warranty, local production and spare parts, personalisation and Punegork."), body, ld)
 
 PRIVACY_TR = f'''<p class="mute">Son güncelleme: 30 Kasım 2026</p>
 <h2>Kısaca</h2><p>Bu site çerez, analitik, reklam veya takip kodu kullanmaz. Yazı tipleri dahil tüm dosyalar kendi sunucumuzdan yüklenir. Kişisel veri yalnızca formlara yazdıklarınızdan ve araç sahiplerinin dijital profillerinden oluşur.</p>

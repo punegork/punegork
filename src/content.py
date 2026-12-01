@@ -12,8 +12,7 @@ SPECS = [
     ("Tepe elektriksel güç", "Peak electrical power", "6,72 kW (9,14 PS)", "6.72 kW (9.14 PS)"),
     ("Motor torku", "Motor torque", "44 Nm", "44 Nm"),
     ("Arka tekerlek torku", "Rear wheel torque", "190 Nm", "190 Nm"),
-    ("Azami hız", "Top speed", "103 km/sa", "103 km/h"),
-    ("Elektronik hız limiti", "Electronic speed limit", "25 km/sa", "25 km/h"),
+    ("Azami hız", "Top speed", "103 km/sa<sup>1</sup>", "103 km/h<sup>1</sup>"),
     ("Toplam ağırlık", "Total weight", "65 kg", "65 kg"),
     ("Güç/ağırlık oranı", "Power-to-weight", "103 W/kg", "103 W/kg"),
   ]),
@@ -60,6 +59,7 @@ SPECS = [
   ]),
   ("suspansiyon", "suspension", "Süspansiyon", "Suspension", [
     ("Ön", "Front", "Teleskopik maşa", "Telescopic fork"),
+    ("Maşa seçeneği", "Fork option", "FOX 40 dönüşüm kiti", "FOX 40 conversion kit"),
     ("Arka", "Rear", "Progresif rocker ve dogbone bağlantılı", "Progressive rocker and dogbone linkage"),
     ("Arka amortisör", "Rear shock", "280 mm", "280 mm"),
     ("Link plakaları", "Link plates", "10 mm 6061-T6 alüminyum", "10 mm 6061-T6 aluminium"),
@@ -79,11 +79,30 @@ SPECS = [
     ("Jant", "Rims", "17 inç telli", "17-inch spoked"),
     ("Lastik", "Tyres", "Dişli arazi lastiği", "Knobby off-road tyres"),
   ]),
+  ("garanti", "warranty", "Garanti ve parça", "Warranty and parts", [
+    ("Üretici garantisi", "Manufacturer warranty", "1 yıl", "1 year"),
+    ("Yasal tüketici hakları", "Statutory consumer rights", "Garantiden bağımsız olarak saklıdır", "Preserved, independent of the warranty"),
+    ("Raven'a özel parçalar", "Raven-specific parts", "Türkiye'de üretilir", "Made in Türkiye"),
+    ("Yedek parça temini", "Spare parts supply", "Yurt içinden, ithalat beklemeden", "Domestic, no import lead time"),
+    ("Mekanik tasarım", "Mechanical design", "Özgün, Punegork'a ait", "Original, owned by Punegork"),
+  ]),
+  ("kisisellestirme", "personalisation", "Kişiselleştirme", "Personalisation", [
+    ("Gövde kapakları", "Side covers", "Sağ ve sol, kişiselleştirilebilir", "Left and right, personalisable"),
+    ("Yazı ve grafik", "Lettering and graphics", "İsme özel", "Personalised"),
+    ("Parçalar", "Parts", "Raven'a özel performans ve estetik", "Raven-specific performance and styling"),
+  ]),
   ("kullanim", "use", "Kullanım", "Intended use", [
-    ("Kullanım alanı", "Where to ride", "Arazi, pist ve özel mülk", "Off-road terrain, tracks and private land"),
-    ("Trafik tescili", "Road registration", "Bulunmamaktadır", "None"),
+    ("Sınıf", "Category", "Off-road e-bike", "Off-road e-bike"),
+    ("Kullanım alanı", "Where to ride", "Arazi, pist ve özel alan", "Off-road terrain, tracks and private land"),
+    ("Trafik tescili", "Road registration", "Kapsam dışı, off-road sınıfı", "Not applicable, off-road category"),
   ]),
 ]
+
+SPEC_NOTES = [
+  ("Azami hız; sürücü ağırlığına ve sürüş koşullarına bağlı olarak artabilir veya azalabilir.",
+   "Top speed may rise or fall depending on rider weight and riding conditions."),
+]
+WARRANTY_YEARS = 1
 
 # Ana sayfa kaydırmalı anlatım: (görsel, başlık_tr, başlık_en, metin_tr, metin_en)
 STORY = [

@@ -8,7 +8,7 @@
   const CFG = {supermoto:'Supermoto 16"', offroad17:'Arazi 17"', undecided:'Kararsız'};
   const ST = {order:'Sipariş alındı', chassis:'Şasi üretimi', assembly:'Montaj', electrical:'Elektrik ve batarya', testing:'Test ve ayar', ready:'Teslime hazır', delivered:'Teslim edildi'};
   const KIND = {production:'Üretim', service:'Servis', setup:'Ayar', note:'Not'};
-  const TOP = {sales:'Satış', service:'Servis', parts:'Parça', investor:'Yatırım', press:'Basın', other:'Diğer'};
+  const TOP = {sales:'Satış', service:'Servis', parts:'Parça', custom:'Kişiselleştirme', investor:'Yatırım', press:'Basın', other:'Diğer'};
   let tok = ''; try { tok = sessionStorage.getItem('pg_admin') || ''; } catch {}
   let data = null;
 
