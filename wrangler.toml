@@ -5,7 +5,7 @@ compatibility_date = "2025-01-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "punegork"
-database_id = "BURAYA_D1_ID"   # npx wrangler d1 create punegork çıktısındaki id
+database_id = "26d4d86d-bbca-4aaa-8b80-231c5aabc61a"
 
 # Gizli değerler (dosyaya yazmayın):
 #   npx wrangler pages secret put ADMIN_TOKEN   -> yönetim paneli parolası, en az 24 karakter
