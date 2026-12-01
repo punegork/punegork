@@ -6,7 +6,7 @@ from content import (SPECS, SPEC_NOTES, WARRANTY_YEARS, STORY, EMAIL, PRICE_STD,
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PUB = ROOT / "public"
 BASE = "https://punegork.com/"
-VER = "20261201t"
+VER = "20261201u"
 
 SLUG = {
   "tr": dict(home="index.html", raven="raven.html", own="sahiplik.html", tech="teknoloji.html",
@@ -207,7 +207,8 @@ def systems():
     S = [
      dict(id=L("batarya", "battery"), label=L("Batarya", "Battery"), img="detail-battery",
       h=L("72 V, şasinin kalbinde.", "72 V, at the heart of the chassis."),
-      p=[L("200 adet EVE 50E 21700 hücreden oluşan 20S10P paket, JK Smart BMS ile yönetilmektedir ve şasiye entegre cıvatalı alüminyum muhafazaya yerleştirilmiştir. Kütle alçakta ve merkezde toplanmıştır.", "A 20S10P pack of 200 EVE 50E 21700 cells, managed by a JK Smart BMS, is carried in a bolted aluminium enclosure integrated into the chassis. Mass sits low and central."),
+      p=[L("200 adet EVE 50E 21700 hücreden oluşan 20S10P paket, JK BD6A20S10P akıllı BMS ile yönetilmektedir ve şasiye entegre cıvatalı alüminyum muhafazaya yerleştirilmiştir. Kütle alçakta ve merkezde toplanmıştır.", "A 20S10P pack of 200 EVE 50E 21700 cells, managed by a JK BD6A20S10P smart BMS, is carried in a bolted aluminium enclosure integrated into the chassis. Mass sits low and central."),
+         L("Paketteki tüm hücre bağlantıları bakır-nikel sandviçtir: 0,15 mm bakır akımı taşır, 0,2 mm nikel kaynak yüzeyini oluşturur. Bakırın özdirenci nikelin yaklaşık dörtte biridir; yük altında daha az ısı, daha az gerilim düşümü.", "Every cell interconnect in the pack is a copper-nickel sandwich: 0.15 mm copper carries the current, 0.2 mm nickel forms the weld face. Copper has roughly a quarter of nickel's resistivity, so there is less heat and less voltage sag under load."),
          L("Anderson SB50 konnektörle tam şarj 5 saattir. USB-C ve USB-A çıkışları muhafazanın üzerindedir.", "A full charge through the Anderson SB50 connector takes 5 hours. USB-C and USB-A outputs are built into the enclosure.")],
       f=[("72 V", L("Nominal, 84 V maks.", "Nominal, 84 V max")), ("3,6 kWh" if LANG == "tr" else "3.6 kWh", L("Enerji", "Energy")), ("200", L("EVE 50E hücre", "EVE 50E cells"))],
       lg=[("A", L("Hücre paketi", "Cell pack")), ("B", L("Alüminyum muhafaza", "Aluminium enclosure")), ("C", L("Anderson SB50 şarj girişi", "Anderson SB50 charge inlet")), ("D", "USB-C, USB-A"), ("E", L("Servis kapağı", "Service hatch"))]),
