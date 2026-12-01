@@ -409,3 +409,9 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
 .fd-stats span{color:var(--mute);font-size:15px}
 @media(max-width:900px){.fd-g{grid-template-columns:minmax(0,1fr)}}
 .fd-logo{display:block;height:auto;width:min(520px,80%);max-height:1.2em}
+/* dipnot ve güvence satırı */
+.spec sup{font-size:.62em;line-height:0;margin-left:2px;color:var(--mute)}
+.spec-notes{margin:22px 0 0;padding-left:18px;color:var(--mute);font-size:14px;max-width:70ch}
+.spec-notes li::marker{font-size:12px}
+.trust h3{margin:0 0 10px}
+.trust .label{margin-bottom:10px}
