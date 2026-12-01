@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /sahip
+Disallow: /en/owner
+Sitemap: https://punegork.com/sitemap.xml

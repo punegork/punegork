@@ -1,0 +1,12 @@
+name = "punegork"
+pages_build_output_dir = "public"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "punegork"
+database_id = "BURAYA_D1_ID"   # npx wrangler d1 create punegork çıktısındaki id
+
+# Gizli değerler (dosyaya yazmayın):
+#   npx wrangler pages secret put ADMIN_TOKEN   -> yönetim paneli parolası, en az 24 karakter
+#   npx wrangler pages secret put IP_SALT       -> rastgele uzun bir dize

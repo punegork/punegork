@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 380">
+<path d="M120 152 L380 104 M120 228 L380 276" stroke="#2e2f33" stroke-width="10"/>
+<path d="M380 152 L650 122 M380 228 L650 262" stroke="#6d7176" stroke-width="4" stroke-dasharray="9 5"/>
+<circle cx="120" cy="190" r="38" fill="#232427" stroke="#a9adb2" stroke-width="3"/>
+<circle cx="380" cy="190" r="86" fill="#232427" stroke="#a9adb2" stroke-width="3"/>
+<circle cx="380" cy="190" r="38" fill="#1a1b1e" stroke="#d3d6d9" stroke-width="3"/>
+<circle cx="380" cy="190" r="8" fill="#ecebe6"/>
+<circle cx="650" cy="192" r="70" fill="#232427" stroke="#d3d6d9" stroke-width="3"/>
+<circle cx="650" cy="192" r="12" fill="#a9adb2"/>
+<circle cx="120" cy="190" r="10" fill="#a9adb2"/>
+<circle cx="120" cy="60" r="15" fill="#ecebe6"/><text x="120" y="65.5" text-anchor="middle" font-size="16" fill="#0a0a0b" font-family="Archivo, 'Helvetica Neue', Arial, sans-serif" font-weight="700">A</text><path d="M120 75 L120 152" stroke="#6d7176" stroke-width="1.5"/>
+<circle cx="250" cy="330" r="15" fill="#ecebe6"/><text x="250" y="335.5" text-anchor="middle" font-size="16" fill="#0a0a0b" font-family="Archivo, 'Helvetica Neue', Arial, sans-serif" font-weight="700">B</text><path d="M250 315 L250 252" stroke="#6d7176" stroke-width="1.5"/>
+<circle cx="380" cy="50" r="15" fill="#ecebe6"/><text x="380" y="55.5" text-anchor="middle" font-size="16" fill="#0a0a0b" font-family="Archivo, 'Helvetica Neue', Arial, sans-serif" font-weight="700">C</text><path d="M380 65 L380 104" stroke="#6d7176" stroke-width="1.5"/>
+<circle cx="470" cy="330" r="15" fill="#ecebe6"/><text x="470" y="335.5" text-anchor="middle" font-size="16" fill="#0a0a0b" font-family="Archivo, 'Helvetica Neue', Arial, sans-serif" font-weight="700">D</text><path d="M470 315 L470 245" stroke="#6d7176" stroke-width="1.5"/>
+<circle cx="650" cy="60" r="15" fill="#ecebe6"/><text x="650" y="65.5" text-anchor="middle" font-size="16" fill="#0a0a0b" font-family="Archivo, 'Helvetica Neue', Arial, sans-serif" font-weight="700">E</text><path d="M650 75 L650 122" stroke="#6d7176" stroke-width="1.5"/>
+</svg>
