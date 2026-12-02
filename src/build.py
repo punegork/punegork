@@ -6,7 +6,7 @@ from content import (SPECS, SPEC_NOTES, WARRANTY_YEARS, STORY, EMAIL, PRICE_STD,
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PUB = ROOT / "public"
 BASE = "https://punegork.com/"
-VER = "20261202a"
+VER = "20261202b"
 
 SLUG = {
   "tr": dict(home="index.html", raven="raven.html", own="sahiplik.html", tech="teknoloji.html",
@@ -32,7 +32,7 @@ RW = {"raven-supermoto": (1326, 836, [700, 1200, 1326]), "raven-offroad": (1326,
       "detail-battery": (2400, 1800, [900, 1600]), "detail-battery-open": (2400, 1800, [900, 1600]), "detail-drive": (2400, 1800, [900, 1600]),
       "detail-head": (2400, 1800, [900, 1600]), "detail-linkage": (2400, 1800, [900, 1600])}
 def rsrc(name, w=None):
-    ws = RW[name][2]; return f"{pre()}assets/img/r/{name}-{w or ws[-1]}.webp"
+    ws = RW[name][2]; return f"{pre()}assets/img/r/{name}-{w or ws[-1]}.webp?v={VER}"
 def pic(name, alt, sizes="100vw", cls="", lazy=True, extra=""):
     W, Hh, ws = RW[name]
     srcset = ", ".join(f"{rsrc(name, w)} {w}w" for w in ws)
@@ -173,7 +173,7 @@ def colors_band(cls="band rule"):
     v0 = "yan"
     def srcs(c, v):
         ws = RENK_W[v][2]; b = f"{pre()}assets/img/r/renk-{c}-{v}"
-        return f"{b}-{ws[1]}.webp", ", ".join(f"{b}-{w}.webp {w}w" for w in ws)
+        return f"{b}-{ws[1]}.webp?v={VER}", ", ".join(f"{b}-{w}.webp?v={VER} {w}w" for w in ws)
     name = {c: L(tr, en) for c, tr, en, _ in COLORS}
     sw = "".join(f'<button type="button" class="sw" role="radio" aria-checked="{"true" if c == COLOR_DEFAULT else "false"}" '
                  f'tabindex="{0 if c == COLOR_DEFAULT else -1}" data-c="{c}" data-n="{H.escape(name[c])}" style="--c:{hx}" '
@@ -355,10 +355,10 @@ def hero_bikes():
     def rider(cls, pfx, ring_ws, alt, hidden):
         r = f"{pre()}assets/img/r/raven-{pfx}"
         def ring(side):
-            ss = ", ".join(f"{r}-ring-{side}-{w}.webp {w}w" for w in ring_ws)
-            return f'<img class="wh {side}" src="{r}-ring-{side}-420.webp" srcset="{ss}" sizes="(max-width:820px) 38vw, 20vw" alt="" width="{ring_ws[-1]}" height="{ring_ws[-1]}"{"" if hidden else " fetchpriority=\"high\""}>'
-        bs = ", ".join(f"{r}-body-{w}.webp {w}w" for w in (700, 1200, 1608))
-        body = f'<img class="body" src="{r}-body-1200.webp" srcset="{bs}" sizes="(max-width:820px) 118vw, 62vw" alt="{alt}" width="1608" height="967"{" loading=\"lazy\"" if hidden else " fetchpriority=\"high\""}>'
+            ss = ", ".join(f"{r}-ring-{side}-{w}.webp?v={VER} {w}w" for w in ring_ws)
+            return f'<img class="wh {side}" src="{r}-ring-{side}-420.webp?v={VER}" srcset="{ss}" sizes="(max-width:820px) 38vw, 20vw" alt="" width="{ring_ws[-1]}" height="{ring_ws[-1]}"{"" if hidden else " fetchpriority=\"high\""}>'
+        bs = ", ".join(f"{r}-body-{w}.webp?v={VER} {w}w" for w in (700, 1200, 1608))
+        body = f'<img class="body" src="{r}-body-1200.webp?v={VER}" srcset="{bs}" sizes="(max-width:820px) 118vw, 62vw" alt="{alt}" width="1608" height="967"{" loading=\"lazy\"" if hidden else " fetchpriority=\"high\""}>'
         return f'<div class="rider {cls}"{" aria-hidden=\"true\"" if hidden else ""}><span class="gshadow" aria-hidden="true"></span><div class="bike">{ring("rear")}{ring("front")}{body}</div></div>'
     road = '<div class="road" aria-hidden="true"><div class="asph"><i class="lane"></i></div><div class="dirt"></div></div>'
     return ('<div class="bk">' + road
