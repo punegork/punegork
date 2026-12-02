@@ -1,12 +1,12 @@
 """Punegork statik site üreticisi: python3 src/build.py  ->  public/ (TR kök, EN /en/)"""
 import json, pathlib, html as H
 from content import (SPECS, SPEC_NOTES, WARRANTY_YEARS, STORY, EMAIL, PRICE_STD, PRICE_LAUNCH,
-                     PRICE_STD_TR, PRICE_STD_EN, PRICE_LAUNCH_TR, PRICE_LAUNCH_EN, ADV_TR, ADV_EN)
+                     PRICE_STD_TR, PRICE_STD_EN, PRICE_LAUNCH_TR, PRICE_LAUNCH_EN, ADV_TR, ADV_EN, COLORS, COLOR_DEFAULT)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PUB = ROOT / "public"
 BASE = "https://punegork.com/"
-VER = "20261201u"
+VER = "20261202a"
 
 SLUG = {
   "tr": dict(home="index.html", raven="raven.html", own="sahiplik.html", tech="teknoloji.html",
@@ -27,7 +27,7 @@ def other(key):
     if key == "404": return "/en/"
     return ("en/" if LANG == "tr" else "../") + SLUG["en" if LANG == "tr" else "tr"][key]
 def img(name): return f"{pre()}assets/img/{name}"
-RW = {"raven-supermoto": (1840, 1160, [700, 1200, 1840]), "raven-offroad": (1840, 1160, [700, 1200, 1840]),
+RW = {"raven-supermoto": (1326, 836, [700, 1200, 1326]), "raven-offroad": (1326, 836, [700, 1200, 1326]),
       "raven-front34": (1356, 1659, [800, 1400]), "raven-rear34": (1550, 1672, [800, 1400]), "raven-top": (2894, 1384, [900, 1800]),
       "detail-battery": (2400, 1800, [900, 1600]), "detail-battery-open": (2400, 1800, [900, 1600]), "detail-drive": (2400, 1800, [900, 1600]),
       "detail-head": (2400, 1800, [900, 1600]), "detail-linkage": (2400, 1800, [900, 1600])}
@@ -164,6 +164,36 @@ def config(heading=True):
  <div class="cfg-tabs" role="tablist">{tabs}</div>
  <div class="cfg-stage">{imgs}</div>
  <div class="cfg-info">{panels}</div>
+</div></section>'''
+
+RENK_W = {"yan": (1846, 1119, [720, 1200, 1800]), "capraz": (1859, 1282, [720, 1200, 1800])}
+
+def colors_band(cls="band rule"):
+    """Renk seçenekleri: görünüm (yan/çapraz) + renk örnekleri; JS iki katmanla geçiş yapar."""
+    v0 = "yan"
+    def srcs(c, v):
+        ws = RENK_W[v][2]; b = f"{pre()}assets/img/r/renk-{c}-{v}"
+        return f"{b}-{ws[1]}.webp", ", ".join(f"{b}-{w}.webp {w}w" for w in ws)
+    name = {c: L(tr, en) for c, tr, en, _ in COLORS}
+    sw = "".join(f'<button type="button" class="sw" role="radio" aria-checked="{"true" if c == COLOR_DEFAULT else "false"}" '
+                 f'tabindex="{0 if c == COLOR_DEFAULT else -1}" data-c="{c}" data-n="{H.escape(name[c])}" style="--c:{hx}" '
+                 f'aria-label="{H.escape(name[c])}"><i></i></button>' for c, tr, en, hx in COLORS)
+    data = {v: {c: srcs(c, v) for c, *_ in COLORS} for v in RENK_W}
+    s, ss = data[v0][COLOR_DEFAULT]; W, Hh, _ = RENK_W[v0]
+    views = "".join(f'<button type="button" role="tab" aria-selected="{"true" if v == v0 else "false"}" data-v="{v}">{t}</button>'
+                    for v, t in (("yan", L("Yan", "Side")), ("capraz", L("Çapraz", "Three-quarter"))))
+    return f'''<section class="{cls} colors" id="{L("renkler", "colours")}" aria-labelledby="h-colors" data-colors=\'{H.escape(json.dumps(data), quote=True)}\' data-v="{v0}"><div class="wrap">
+ <div class="col-head"><div><p class="label">{L("Renk seçenekleri", "Colour options")}</p><h2 id="h-colors">{L("Dokuz renk. Tek Raven.", "Nine colours. One Raven.")}</h2></div>
+  <div class="col-views" role="tablist" aria-label="{L("Görünüm", "View")}">{views}</div></div>
+ <div class="col-stage"><span class="gshadow" aria-hidden="true"></span>
+  <img class="col-img on" src="{s}" srcset="{ss}" sizes="(max-width:1120px) 100vw, 1120px" width="{W}" height="{Hh}" alt="Raven {H.escape(name[COLOR_DEFAULT])}" loading="lazy" decoding="async">
+  <img class="col-img" alt="" aria-hidden="true" sizes="(max-width:1120px) 100vw, 1120px" width="{W}" height="{Hh}" decoding="async">
+ </div>
+ <div class="col-bar">
+  <div class="col-sw" role="radiogroup" aria-label="{L("Renk", "Colour")}">{sw}</div>
+  <p class="col-name" aria-live="polite">{H.escape(name[COLOR_DEFAULT])}</p>
+ </div>
+ <p class="mute col-note">{L("Görseller temsilidir; renk tonu ekrana göre farklı görünebilir.", "Images are illustrative; shades may look different depending on your screen.")}</p>
 </div></section>'''
 
 def spec_tables():
@@ -327,17 +357,13 @@ def hero_bikes():
         def ring(side):
             ss = ", ".join(f"{r}-ring-{side}-{w}.webp {w}w" for w in ring_ws)
             return f'<img class="wh {side}" src="{r}-ring-{side}-420.webp" srcset="{ss}" sizes="(max-width:820px) 38vw, 20vw" alt="" width="{ring_ws[-1]}" height="{ring_ws[-1]}"{"" if hidden else " fetchpriority=\"high\""}>'
-        bs = ", ".join(f"{r}-body-{w}.webp {w}w" for w in (700, 1200, 1840))
-        body = f'<img class="body" src="{r}-body-1200.webp" srcset="{bs}" sizes="(max-width:820px) 118vw, 62vw" alt="{alt}" width="1840" height="1160"{" loading=\"lazy\"" if hidden else " fetchpriority=\"high\""}>'
-        back = ""
-        if pfx == "or":
-            bks = ", ".join(f"{r}-back-{w}.webp {w}w" for w in (700, 1200, 1840))
-            back = f'<img class="back" src="{r}-back-1200.webp" srcset="{bks}" sizes="(max-width:820px) 118vw, 62vw" alt="" width="1840" height="1160" loading="lazy">'
-        return f'<div class="rider {cls}"{" aria-hidden=\"true\"" if hidden else ""}><span class="gshadow" aria-hidden="true"></span><div class="bike">{back}{ring("rear")}{ring("front")}{body}</div></div>'
+        bs = ", ".join(f"{r}-body-{w}.webp {w}w" for w in (700, 1200, 1608))
+        body = f'<img class="body" src="{r}-body-1200.webp" srcset="{bs}" sizes="(max-width:820px) 118vw, 62vw" alt="{alt}" width="1608" height="967"{" loading=\"lazy\"" if hidden else " fetchpriority=\"high\""}>'
+        return f'<div class="rider {cls}"{" aria-hidden=\"true\"" if hidden else ""}><span class="gshadow" aria-hidden="true"></span><div class="bike">{ring("rear")}{ring("front")}{body}</div></div>'
     road = '<div class="road" aria-hidden="true"><div class="asph"><i class="lane"></i></div><div class="dirt"></div></div>'
     return ('<div class="bk">' + road
-            + rider("sm", "sm", (240, 420, 564), L("Raven Supermoto, yan görünüş", "Raven Supermoto, side view"), False)
-            + rider("or", "or", (240, 420, 592), "", True) + '</div>')
+            + rider("sm", "sm", (240, 420, 481), L("Raven Supermoto, yan görünüş", "Raven Supermoto, side view"), False)
+            + rider("or", "or", (240, 420, 501), "", True) + '</div>')
 
 def p_home():
     body = f'''<section class="hero" aria-labelledby="h-hero">
@@ -352,6 +378,7 @@ def p_home():
  </div>
 </section>
 {config()}
+{colors_band()}
 {susp_section(home=True)}
 {fardriver_band()}
 <section class="band"><div class="wrap">
@@ -382,6 +409,7 @@ def p_raven():
     sec = [(L("batarya", "battery"), L("Batarya", "Battery")), (L("guc-elektronigi", "power-electronics"), L("Güç elektroniği", "Power electronics")),
            (L("tahrik", "drive"), L("Tahrik", "Drive")), (L("sasi", "chassis"), L("Şasi", "Chassis")), (L("suspansiyon", "suspension"), L("Süspansiyon", "Suspension")),
            (L("arka-suspansiyon", "rear-suspension"), L("Link animasyonu", "Linkage in motion")),
+           (L("renkler", "colours"), L("Renkler", "Colours")),
            (L("kisisellestirme", "personalisation"), L("Kişiselleştirme", "Personalisation")),
            (L("ozellikler", "specifications"), L("Teknik özellikler", "Specifications"))]
     sub = '<nav class="subnav" aria-label="' + L("Sayfa bölümleri", "Page sections") + '"><div class="wrap">' + "".join(f'<a href="#{i}">{t}</a>' for i, t in sec) + "</div></nav>"
@@ -392,6 +420,7 @@ def p_raven():
  <div>{price_block()}<p class="mute" style="margin:12px 0 0;font-size:15px">{L("1 yıl üretici garantisi · Raven'a özel parçalar Türkiye'de üretilir", "1-year manufacturer warranty · Raven-specific parts made in Türkiye")}</p><div class="row" style="margin-top:18px"><a class="btn" href="{a("reserve")}">{L("Rezervasyon", "Reserve")} {ARR}</a><a class="btn line" href="#{L("ozellikler", "specifications")}">{L("Özellikler", "Specifications")}</a></div></div></div>
 </div></section>
 {config(heading=False)}
+{colors_band()}
 {susp_section()}
 {sub}
 {systems()}

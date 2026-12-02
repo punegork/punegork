@@ -127,3 +127,17 @@ STORY = [
    "Çift 8 mm 6061-T6 plaka, tamamen cıvatalı. Her parça tek başına değiştirilebilir.",
    "Twin 8 mm 6061-T6 plates, fully bolted. Every part replaces on its own."),
 ]
+
+# Renk seçenekleri: (dosya adı, ad_tr, ad_en, örnek renk)  — görseller: assets/img/r/renk-<ad>-<yan|capraz>-<w>.webp
+COLORS = [
+  ("grafit", "Grafit Metalik", "Graphite Metallic", "#4b4d52"),
+  ("cyber-sari", "Cyber Sarı", "Cyber Yellow", "#e2c200"),
+  ("kan-kirmizisi", "Kan Kırmızısı", "Blood Red", "#7c111b"),
+  ("orkide-naz", "Orkide Naz", "Orkide Naz", "#7a52a6"),
+  ("petrol", "Petrol", "Petrol", "#11474f"),
+  ("haki", "Haki", "Khaki", "#565b3b"),
+  ("beyaz", "Beyaz", "White", "#e6e6e1"),
+  ("asit-yesili", "Asit Yeşili", "Acid Green", "#8bc400"),
+  ("fluo-turuncu", "Fluo Turuncu", "Fluo Orange", "#ff5b0a"),
+]
+COLOR_DEFAULT = "orkide-naz"

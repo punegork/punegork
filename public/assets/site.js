@@ -122,6 +122,32 @@
     set(c.dataset.cfg);
   });
 
+  // renk seçenekleri
+  d.querySelectorAll('[data-colors]').forEach(sec => {
+    let D; try { D = JSON.parse(sec.dataset.colors); } catch (e) { return; }
+    const sws = [...sec.querySelectorAll('.sw')], vbs = [...sec.querySelectorAll('[data-v][role=tab]')];
+    const imgs = [...sec.querySelectorAll('.col-img')], nm = sec.querySelector('.col-name');
+    let c = (sws.find(s => s.getAttribute('aria-checked') === 'true') || sws[0]).dataset.c, v = sec.dataset.v, cur = 0, tok = 0;
+    const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(',');
+    const glow = () => { const s = sws.find(x => x.dataset.c === c); sec.style.setProperty('--glow', rgb(s.style.getPropertyValue('--c').trim())); };
+    const show = () => {
+      const [src, set] = D[v][c], n = imgs[1 - cur], o = imgs[cur], my = ++tok;
+      const name = sws.find(s => s.dataset.c === c).dataset.n;
+      n.removeAttribute('loading'); n.srcset = set; n.src = src; n.alt = 'Raven ' + name; o.alt = '';
+      const swap = () => { if (my !== tok) return; n.classList.add('on'); n.removeAttribute('aria-hidden'); o.classList.remove('on'); o.setAttribute('aria-hidden', 'true'); cur = 1 - cur; };
+      (n.decode ? n.decode() : Promise.resolve()).then(swap, swap);
+      nm.textContent = name; sec.dataset.v = v; glow();
+    };
+    const pick = (s, focus) => { sws.forEach(x => { const on = x === s; x.setAttribute('aria-checked', on); x.tabIndex = on ? 0 : -1; }); if (focus) s.focus(); if (s.dataset.c !== c) { c = s.dataset.c; show(); } };
+    sws.forEach((s, i) => {
+      s.addEventListener('click', () => pick(s));
+      s.addEventListener('keydown', e => { const k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (k) { e.preventDefault(); pick(sws[(i + k + sws.length) % sws.length], true); } });
+      s.addEventListener('pointerenter', () => { const p = new Image(); p.srcset = D[v][s.dataset.c][1]; p.sizes = imgs[0].sizes; }, { once: true });
+    });
+    vbs.forEach(b => b.addEventListener('click', () => { vbs.forEach(x => x.setAttribute('aria-selected', x === b)); if (b.dataset.v !== v) { v = b.dataset.v; show(); } }));
+    glow();
+  });
+
   // sahip portalı (gerçek API; erişim kodu yalnızca bu sekmede tutulur)
   const op = d.querySelector('[data-owner]');
   if (op) {
@@ -201,8 +227,8 @@
   const q = s => bk.querySelector(s);
   const road = q('.road'), dirt = q('.dirt');
   const R = {
-    sm: { el: q('.rider.sm'), bike: q('.sm .bike'), wr: q('.sm .wh.rear'), wf: q('.sm .wh.front'), r: 268 / 1840, ar: 0, af: 0, wr0: 0, wf0: 0, px: 0 },
-    or: { el: q('.rider.or'), bike: q('.or .bike'), wr: q('.or .wh.rear'), wf: q('.or .wh.front'), r: 281 / 1840, ar: 0, af: 0, wr0: 0, wf0: 0, px: 0 }
+    sm: { el: q('.rider.sm'), bike: q('.sm .bike'), wr: q('.sm .wh.rear'), wf: q('.sm .wh.front'), r: 235 / 1608, ar: 0, af: 0, wr0: 0, wf0: 0, px: 0 },
+    or: { el: q('.rider.or'), bike: q('.or .bike'), wr: q('.or .wh.rear'), wf: q('.or .wh.front'), r: 245.5 / 1608, ar: 0, af: 0, wr0: 0, wf0: 0, px: 0 }
   };
   const ss = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
   const kf = (pts, t) => {               // [ [t, deg], ... ] smoothstep interpolation
