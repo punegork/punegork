@@ -6,7 +6,7 @@ from content import (SPECS, SPEC_NOTES, WARRANTY_YEARS, STORY, EMAIL, PRICE_STD,
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PUB = ROOT / "public"
 BASE = "https://punegork.com/"
-VER = "20261203e"
+VER = "20261203f"
 
 SLUG = {
   "tr": dict(home="index.html", raven="raven.html", own="sahiplik.html", tech="teknoloji.html",
@@ -164,7 +164,7 @@ def config(heading=True):
  <div class="cfg-info">{panels}</div>
 </div></section>'''
 
-RENK_W = {"yan": (1846, 1119, [720, 1200, 1800]), "capraz": (1859, 1282, [720, 1200, 1800])}
+RENK_W = {"yan": (2197, 1332, [720, 1200, 1800]), "capraz": (1876, 1454, [720, 1200, 1800])}
 
 def colors_band(cls="band rule"):
     """Renk seçenekleri: görünüm (yan/çapraz) + renk örnekleri; JS iki katmanla geçiş yapar."""

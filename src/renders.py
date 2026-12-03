@@ -2,7 +2,7 @@
 
   python3 src/renders.py hero  <supermoto_dir> <offroad_dir>   # *_govde.png + *_jantlar.png (2906x1600, aynı tuval)
   python3 src/renders.py menu  <tek_sasi_dir>                  # Raven_menu_supermoto.png, Raven_menu_offroad.png
-  python3 src/renders.py renk  <temiz_png_dir>                 # renk-<slug>-<yan|capraz>.png (RGBA, temizlenmiş)
+  python3 src/renders.py renk  <render_dir>                    # renk-<slug>-<yan|capraz>.png (Fusion local render, şeffaf, 2400x1500)
 
 Hero ölçüleri değişirse site.css (.hero-bike .wh / .or ...) ve site.js (r: yarıçap/genişlik) güncellenmeli;
 komut yeni yüzdeleri ekrana yazar.
@@ -83,7 +83,8 @@ def renk(d):
     files = sorted(glob.glob(f"{d}/*.png"))
     for view in ("yan", "capraz"):
         fs = [f for f in files if f.endswith(f"-{view}.png")]
-        ims = {pathlib.Path(f).stem[:-len(view) - 1]: tone(Image.open(f)) for f in fs}
+        # kaynak: Fusion local render (şeffaf arka plan) — ton düzeltmesi yok
+        ims = {pathlib.Path(f).stem[len("renk-"):-len(view) - 1]: Image.open(f).convert("RGBA") for f in fs}
         bb = {k: im.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox() for k, im in ims.items()}
         ref = sorted(b[2] - b[0] for b in bb.values())[len(bb) // 2]           # medyan genişlik
         crops = {}

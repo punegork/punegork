@@ -249,8 +249,8 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
 .col-views button{all:unset;cursor:pointer;padding:11px 20px;font-weight:600;font-size:15px;color:var(--mute);transition:background .25s,color .25s}
 .col-views button[aria-selected=true]{background:var(--bone);color:#0a0a0b}
 .col-views button:focus-visible{outline:2px solid var(--til);outline-offset:2px}
-.col-stage{position:relative;max-width:1120px;margin:8px auto 0;aspect-ratio:1846/1119;transition:aspect-ratio .45s ease}
-.colors[data-v=capraz] .col-stage{aspect-ratio:1859/1282}
+.col-stage{position:relative;max-width:1120px;margin:8px auto 0;aspect-ratio:2197/1332;transition:aspect-ratio .45s ease}
+.colors[data-v=capraz] .col-stage{aspect-ratio:1876/1454}
 .col-stage::before{content:"";position:absolute;inset:-6% -18% 0;background:radial-gradient(52% 58% at 50% 56%,rgba(var(--glow,122,82,166),.3),rgba(40,41,47,.6) 45%,rgba(10,10,11,0) 75%);transition:background .6s ease;pointer-events:none}
 .sx-stage .sx-cv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:right center;pointer-events:none}
 .col-stage .gshadow{top:90.5%;left:16%;right:16%}
