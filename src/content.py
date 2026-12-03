@@ -108,22 +108,22 @@ WARRANTY_YEARS = 1
 
 # Ana sayfa kaydırmalı anlatım: (görsel, başlık_tr, başlık_en, metin_tr, metin_en)
 STORY = [
-  ("raven-front34", "Raven", "Raven",
+  ("story-raven", "Raven", "Raven",
    "65 kg. 6,72 kW tepe güç. 72 V. Modüler alüminyum şasi üzerinde, tavizsiz.",
    "65 kg. 6.72 kW peak power. 72 V. Built on a modular aluminium chassis, without compromise."),
-  ("detail-drive", "Jackshaft", "Jackshaft",
+  ("story-drive", "Jackshaft", "Jackshaft",
    "Kayış ve zincir, salıncak pivotunda tek eksende buluşturulmuştur. Süspansiyon ne kadar çalışırsa çalışsın zincir gerginliği sabittir.",
    "Belt and chain meet on a single axis at the swingarm pivot. However hard the suspension works, chain tension stays constant."),
-  ("detail-linkage", "Progresif link", "Progressive linkage",
+  ("story-linkage", "Progresif link", "Progressive linkage",
    "280 mm amortisör, rocker ve dogbone ile yönetilmektedir. İlk darbede yumuşak, sert inişte dirençli.",
    "Rocker and dogbone control the 280 mm shock. Supple on the first hit, firm on hard landings."),
-  ("detail-battery-open", "72 V · 3,6 kWh", "72 V · 3.6 kWh",
+  ("story-battery", "72 V · 3,6 kWh", "72 V · 3.6 kWh",
    "200 EVE 50E hücre, 20S10P, baştan sona bakır-nikel sandviç bağlantı, JK BD6A20S10P BMS. Şasinin merkezinde, alçakta.",
    "200 EVE 50E cells in 20S10P, copper-nickel sandwich interconnects throughout, JK BD6A20S10P BMS. Low and central in the chassis."),
-  ("detail-head", "Çelik ön modül", "Steel front module",
+  ("story-head", "Çelik ön modül", "Steel front module",
    "Kaynaklı çelik ön modül, alüminyum gövdeye cıvatayla bağlanmıştır. Ø48 kafa borusu, 240 mm disk.",
    "A welded steel front module bolts to the aluminium frame. Ø48 head tube, 240 mm disc."),
-  ("raven-top", "Modüler şasi", "Modular chassis",
+  ("story-top", "Modüler şasi", "Modular chassis",
    "Çift 8 mm 6061-T6 plaka, tamamen cıvatalı. Her parça tek başına değiştirilebilir.",
    "Twin 8 mm 6061-T6 plates, fully bolted. Every part replaces on its own."),
 ]
