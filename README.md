@@ -13,7 +13,6 @@ src/               build.py (sayfalar), content.py (teknik veri, galeri), assets
 ## İçerik değiştirmek
 - Teknik veri: `src/content.py` → `SPECS`.
 - Ana sayfa kaydırmalı anlatım: `src/content.py` → `STORY`.
-- Arka süspansiyon animasyonu: Fusion'dan alınan videoyu `public/assets/video/raven-arka-suspansiyon.mp4` olarak koyup build alın; Raven sayfasındaki çizim yerine video oynar (sessiz, döngülü).
 - Metinler: `src/build.py` içindeki `L("Türkçe", "English")` çağrıları.
 - Sonra: `python3 src/build.py`
 

@@ -28,9 +28,6 @@ def other(key):
     return ("en/" if LANG == "tr" else "../") + SLUG["en" if LANG == "tr" else "tr"][key]
 def img(name): return f"{pre()}assets/img/{name}"
 RW = {"raven-supermoto": (1326, 836, [700, 1200, 1326]), "raven-offroad": (1326, 836, [700, 1200, 1326]),
-      "raven-front34": (1356, 1659, [800, 1400]), "raven-rear34": (1550, 1672, [800, 1400]), "raven-top": (2894, 1384, [900, 1800]),
-      "detail-battery": (2400, 1800, [900, 1600]), "detail-battery-open": (2400, 1800, [900, 1600]), "detail-drive": (2400, 1800, [900, 1600]),
-      "detail-head": (2400, 1800, [900, 1600]), "detail-linkage": (2400, 1800, [900, 1600]),
       **{f"story-{k}": (1600, 1200, [900, 1600]) for k in ("raven", "drive", "linkage", "battery", "head", "top")}}
 def rsrc(name, w=None):
     ws = RW[name][2]; return f"{pre()}assets/img/r/{name}-{w or ws[-1]}.webp?v={VER}"
