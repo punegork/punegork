@@ -132,7 +132,7 @@ STORY = [
 COLORS = [
   ("grafit", "Grafit Metalik", "Graphite Metallic", "#4b4d52"),
   ("cyber-sari", "Cyber Sarı", "Cyber Yellow", "#e2c200"),
-  ("kan-kirmizisi", "Kan Kırmızısı", "Blood Red", "#7c111b"),
+  ("yakut", "Yakut", "Ruby", "#7c111b"),
   ("orkide-naz", "Orkide Naz", "Orkide Naz", "#7a52a6"),
   ("petrol", "Petrol", "Petrol", "#11474f"),
   ("haki", "Haki", "Khaki", "#565b3b"),
