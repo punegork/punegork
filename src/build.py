@@ -6,7 +6,7 @@ from content import (SPECS, SPEC_NOTES, WARRANTY_YEARS, STORY, EMAIL, PRICE_STD,
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PUB = ROOT / "public"
 BASE = "https://punegork.com/"
-VER = "20261203a"
+VER = "20261203b"
 
 SLUG = {
   "tr": dict(home="index.html", raven="raven.html", own="sahiplik.html", tech="teknoloji.html",
@@ -236,7 +236,7 @@ def fig(s):
 
 def systems():
     S = [
-     dict(id=L("batarya", "battery"), label=L("Batarya", "Battery"), img="detail-battery",
+     dict(id=L("batarya", "battery"), label=L("Batarya", "Battery"), img="story-battery",
       h=L("72 V, şasinin kalbinde.", "72 V, at the heart of the chassis."),
       p=[L("200 adet EVE 50E 21700 hücreden oluşan 20S10P paket, JK BD6A20S10P akıllı BMS ile yönetilmektedir ve şasiye entegre cıvatalı alüminyum muhafazaya yerleştirilmiştir. Kütle alçakta ve merkezde toplanmıştır.", "A 20S10P pack of 200 EVE 50E 21700 cells, managed by a JK BD6A20S10P smart BMS, is carried in a bolted aluminium enclosure integrated into the chassis. Mass sits low and central."),
          L("Paketteki tüm hücre bağlantıları bakır-nikel sandviçtir: 0,15 mm bakır akımı taşır, 0,2 mm nikel kaynak yüzeyini oluşturur. Bakırın özdirenci nikelin yaklaşık dörtte biridir; yük altında daha az ısı, daha az gerilim düşümü.", "Every cell interconnect in the pack is a copper-nickel sandwich: 0.15 mm copper carries the current, 0.2 mm nickel forms the weld face. Copper has roughly a quarter of nickel's resistivity, so there is less heat and less voltage sag under load."),
@@ -248,19 +248,19 @@ def systems():
       p=[L("Motor, Fardriver ND72260 sürücüyle alan yönelimli kontrol (FOC) altında sinüs akımla sürülmektedir. 260 A faz akımı ve 80 A batarya akımıyla 6,72 kW tepe elektriksel güç: kesintisiz tork, sessiz güç.", "The Fardriver ND72260 controller drives the motor with field-oriented control and sinusoidal current. 260 A phase current and 80 A battery current deliver 6.72 kW of peak electrical power: seamless torque, silent power.")],
       f=[("6,72 kW" if LANG == "tr" else "6.72 kW", L("Tepe güç", "Peak power")), ("260 A", L("Faz akımı", "Phase current")), ("80 A", L("Batarya akımı", "Battery current"))],
       lg=[("A", L("Batarya", "Battery")), ("B", L("Motor sürücüsü", "Motor controller")), ("C", L("Üç faz hattı", "Three-phase leads")), ("D", L("BLDC motor", "BLDC motor")), ("E", L("Kontrol ve sinyal hattı", "Control and signal wiring"))]),
-     dict(id=L("tahrik", "drive"), label=L("Tahrik", "Drive"), img="detail-drive",
+     dict(id=L("tahrik", "drive"), label=L("Tahrik", "Drive"), img="story-drive",
       h=L("Kayış, jackshaft, zincir.", "Belt, jackshaft, chain."),
       p=[L("BLDC motorun gücü arka tekere iki kademede aktarılmıştır: sessiz, yağsız bir kayış ve ardından 428 zincir. 4,61 : 1 toplam redüksiyon, arka tekerde 190 Nm tork.", "Power from the BLDC motor reaches the rear wheel in two stages: a silent, lubrication-free belt, then a 428 chain. 4.61 : 1 overall reduction, 190 Nm at the rear wheel."),
          L("Jackshaft salıncak pivotuyla eş eksenlidir. Süspansiyon çalışırken zincir boyu sabittir.", "The jackshaft is coaxial with the swingarm pivot. Chain length never changes as the suspension works.")],
       f=[("190 Nm", L("Arka teker torku", "Rear wheel torque")), ("4,61 : 1" if LANG == "tr" else "4.61 : 1", L("Redüksiyon", "Reduction")), ("22·40·15·38", L("Diş sayıları", "Tooth counts"))],
       lg=[("A", L("Motor, 22T kasnak", "Motor, 22T pulley")), ("B", L("Kayış", "Belt")), ("C", L("Jackshaft: 40T kasnak, 15T dişli", "Jackshaft: 40T pulley, 15T sprocket")), ("D", L("428 zincir", "428 chain")), ("E", L("Arka teker, 38T", "Rear wheel, 38T"))]),
-     dict(id=L("sasi", "chassis"), label=L("Şasi", "Chassis"), img="detail-head",
+     dict(id=L("sasi", "chassis"), label=L("Şasi", "Chassis"), img="story-head",
       h=L("Modüler alüminyum şasi.", "Modular aluminium chassis."),
       p=[L("Ana gövde iki adet 8 mm 6061-T6 alüminyum plakadan oluşur. Plakalar bükülmeden işlenmiştir; ne açı hatası ne de şekillendirme gerilmesi taşır. Salıncak 10 mm 6061-T6.", "The main frame is two 8 mm 6061-T6 aluminium plates, machined flat and never bent. No angle error, no forming stress. The swingarm is 10 mm 6061-T6."),
          L("Kafa borusu bölgesi, ana gövdeye cıvatayla bağlanan kaynaklı çelik bir modüldür. Şasi tamamen cıvatalıdır; her parça tek başına sökülüp değiştirilebilecek şekilde tasarlanmıştır.", "The head-tube area is a welded steel module bolted to the main frame. The chassis is fully bolted; every part removes and replaces on its own.")],
       f=[("8 mm", L("Ana plakalar", "Main plates")), ("10 mm", L("Salıncak", "Swingarm")), ("Ø48", L("Kafa borusu, mm", "Head tube, mm"))],
       lg=[("A", L("Çift 8 mm ana plaka", "Twin 8 mm main plates")), ("B", L("Cıvatalı modül bağlantısı", "Bolted module joint")), ("C", L("Çelik ön modül, Ø48 kafa borusu", "Steel front module, Ø48 head tube")), ("D", L("10 mm salıncak", "10 mm swingarm")), ("E", L("Cıvatalı birleşimler", "Bolted joints"))]),
-     dict(id=L("suspansiyon", "suspension"), label=L("Süspansiyon", "Suspension"), img="detail-linkage",
+     dict(id=L("suspansiyon", "suspension"), label=L("Süspansiyon", "Suspension"), img="story-linkage",
       h=L("Progresif arka süspansiyon.", "Progressive rear suspension."),
       p=[L("280 mm amortisör, salıncağa rocker ve dogbone üzerinden bağlanmıştır. Strokun başında yumuşak, sonunda dirençli: gerçek progresif karakter.", "The 280 mm shock connects to the swingarm through a rocker and dogbone. Supple early in the stroke, firm at the end: a truly progressive character."),
          L("Link plakaları 10 mm 6061-T6, mafsallar M16.", "10 mm 6061-T6 link plates on M16 pivots.")],
