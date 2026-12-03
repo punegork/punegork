@@ -302,104 +302,40 @@
   requestAnimationFrame(tick);
 })();
 
-/* arka süspansiyon: progresif link kinematiği (salıncak → rocker → dogbone, amortisör) */
-(function () {
-  const svg = document.querySelector('[data-susp] .susp-svg');
-  if (!svg) return;
-  const q = s => svg.querySelector(s), NS = 'http://www.w3.org/2000/svg';
-  const P = [470, 240], LA = 330, G = [465.4, 337.6], F = [484.4, 92.5];
-  const Kl = [152.1, 21.8], Sl = [-32.6, -5.1], Ql = [31.6, 61.9];
-  const TH0 = 10 * Math.PI / 180, TH1 = -16 * Math.PI / 180;
-  const add = (a, b) => [a[0] + b[0], a[1] + b[1]], sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
-  const len = v => Math.hypot(v[0], v[1]), mul = (v, k) => [v[0] * k, v[1] * k];
-  const W = (th, l) => { const u = [-Math.cos(th), Math.sin(th)], v = [Math.sin(th), Math.cos(th)]; return add(P, add(mul(u, l[0]), mul(v, l[1]))); };
-  const R2 = (l, ph) => [Math.cos(ph) * l[0] - Math.sin(ph) * l[1], Math.sin(ph) * l[0] + Math.cos(ph) * l[1]];
-  const rk = (th, ph, l) => W(th, add(Kl, R2(l, ph)));
-  const Lp = len(sub(rk(TH0, 0, Ql), G));
-  let ph = 0;
-  function solve(th) {
-    for (let i = 0; i < 30; i++) {
-      const f = len(sub(rk(th, ph, Ql), G)) - Lp, d = (len(sub(rk(th, ph + 1e-5, Ql), G)) - Lp - f) / 1e-5;
-      ph -= f / d; if (Math.abs(f) < 1e-4) break;
-    }
-  }
-  const set = (el, o) => { for (const k in o) el.setAttribute(k, o[k]); };
-  const line = (cls, a, b) => svg.querySelectorAll(cls).forEach(el => set(el, { x1: a[0], y1: a[1], x2: b[0], y2: b[1] }));
-  // statik: şasi plakası, hayalet teker
-  const fr = [add(F, [-26, -24]), add(F, [34, -18]), add(P, [62, 4]), add(G, [40, 22]), add(G, [-22, 26]), add(P, [-34, 8]), add(F, [-30, 30])];
-  set(q('.sx-frame'), { d: 'M' + fr.map(p => p.map(n => n.toFixed(1)).join(' ')).join('L') + 'Z' });
-  const A0 = W(TH0, [LA, 0]); set(q('.sx-ghost circle'), { cx: A0[0], cy: A0[1] });
-  const piv = q('.sx-piv'), tags = q('.sx-tags'), pv = [], tg = {};
-  for (let i = 0; i < 6; i++) { const c = document.createElementNS(NS, 'circle'); c.setAttribute('r', i < 3 ? 7 : 5.5); piv.appendChild(c); pv.push(c); }
-  for (const t of 'ABCDE') { const g = document.createElementNS(NS, 'g'), c = document.createElementNS(NS, 'circle'), x = document.createElementNS(NS, 'text'); c.setAttribute('r', 13); x.textContent = t; g.append(c, x); tags.appendChild(g); tg[t] = g; }
-  const tag = (t, p) => tg[t].setAttribute('transform', `translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})`);
-  function draw(th) {
-    solve(th);
-    const A = W(th, [LA, 0]), K = W(th, Kl), S = rk(th, ph, Sl), Qp = rk(th, ph, Ql);
-    q('.sx-wheel').setAttribute('transform', `translate(${A[0].toFixed(1)} ${A[1].toFixed(1)})`);
-    line('.sw', P, A); line('.db', Qp, G);
-    set(q('.sx-rocker'), { d: `M${K[0]} ${K[1]}L${S[0]} ${S[1]}L${Qp[0]} ${Qp[1]}Z` });
-    const ax = sub(S, F), L = len(ax), u = mul(ax, 1 / L), n = [-u[1], u[0]];
-    const bodyEnd = add(F, mul(u, 118));
-    line('.sx-body', add(F, mul(u, 10)), bodyEnd); line('.sx-shaft', bodyEnd, S);
-    const s0 = add(F, mul(u, 22)), s1 = sub(S, mul(u, 14)), sl = len(sub(s1, s0)), N = 18;
-    let d = `M${s0[0].toFixed(1)} ${s0[1].toFixed(1)}`;
-    for (let i = 1; i < N; i++) { const p = add(add(s0, mul(u, sl * i / N)), mul(n, i % 2 ? 17 : -17)); d += `L${p[0].toFixed(1)} ${p[1].toFixed(1)}`; }
-    d += `L${s1[0].toFixed(1)} ${s1[1].toFixed(1)}`; q('.sx-spring').setAttribute('d', d);
-    [P, G, F, K, S, Qp].forEach((p, i) => set(pv[i], { cx: p[0].toFixed(1), cy: p[1].toFixed(1) }));
-    tag('A', add(W(th, [LA * 0.55, 0]), [0, -34])); tag('B', add(K, [-30, 30])); tag('C', add(mul(add(Qp, G), .5), [26, 10]));
-    tag('D', add(add(F, mul(u, 70)), mul(n, -34))); tag('E', add(P, [34, -30]));
-  }
-  // döngü: hızlı sıkışma, kontrollü dönüş, kısa bekleme
-  const T = 3.2, ease = x => x * x * (3 - 2 * x);
-  const prof = t => t < 0.7 ? ease(t / 0.7) : t < 0.95 ? 1 : t < 2.3 ? 1 - ease((t - 0.95) / 1.35) : 0;
-  const thAt = t => TH0 + (TH1 - TH0) * prof(t % T);
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { draw(TH0 + (TH1 - TH0) * 0.45); return; }
-  let run = false, t0 = 0;
-  new IntersectionObserver(e => { run = e[0].isIntersecting; if (run) requestAnimationFrame(tick); }).observe(svg);
-  function tick(now) { if (!run) return; if (!t0) t0 = now; draw(thAt((now - t0) / 1000)); requestAnimationFrame(tick); }
-  draw(TH0);
-})();
-
-/* arka süspansiyon videosu: ekranda değilken dur, hareket azaltma açıksa oynatma */
-(function () {
-  const v = document.querySelector('.susp-video');
-  if (!v) return;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); return; }
-  new IntersectionObserver(e => { e[0].isIntersecting ? v.play().catch(() => {}) : v.pause(); }, { threshold: 0.2 }).observe(v);
-})();
-
-/* arka süspansiyon: kare dizisi, kesintisiz yavaş döngü; komşu kareler arasında çapraz geçiş */
+/* arka süspansiyon: kareler önceden çözülüp canvas'a çizilir (src değişiminde boş kare/titreme olmaz); kesintisiz yavaş döngü */
 document.querySelectorAll('.sx-stage').forEach(stage => {
   const base = stage.dataset.sx, TR = stage.dataset.tr.split(',').map(Number), N = TR.length;
-  const A = stage.querySelector('.sx-a'), B = stage.querySelector('.sx-b');
-  const small = () => stage.clientWidth < 700;
-  const src = i => `${base}${small() ? '-s' : ''}-${String(i).padStart(2, '0')}.webp`;
-  let loaded = false;
-  const preload = () => { if (loaded) return; loaded = true; for (let i = 0; i < N; i++) { const im = new Image(); im.src = src(i); } };
-  // travel (0..1) -> kesirli kare indeksi
+  const A = stage.querySelector('.sx-a');
+  const small = stage.clientWidth < 700;
+  const src = i => `${base}${small ? '-s' : ''}-${String(i).padStart(2, '0')}.webp`;
   const idx = s => { if (s <= 0) return 0; if (s >= 1) return N - 1; let i = 0; while (i < N - 2 && TR[i + 1] < s) i++; return i + (s - TR[i]) / (TR[i + 1] - TR[i]); };
-  let ca = -1, cb = -1;
-  function show(s) {
-    const f = idx(Math.max(0, Math.min(1, s))), i = Math.min(N - 2, Math.floor(f)), t = f - i;
-    if (i !== ca) { A.removeAttribute('srcset'); A.src = src(i); ca = i; }
-    if (i + 1 !== cb) { B.src = src(i + 1); cb = i + 1; }
-    B.style.opacity = t.toFixed(3);
-  }
-  // 7 s döngü: yavaşça sık (3 s), kısa bekle, yavaşça aç (3 s), kısa bekle
   const P = 7, ease = x => 0.5 - 0.5 * Math.cos(Math.PI * x);
   const prof = t => t < 3 ? ease(t / 3) : t < 3.5 ? 1 : t < 6.5 ? 1 - ease((t - 3.5) / 3) : 0;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let vis = false, raf = 0, t0 = 0, tp = 0;
+  let frames = null, cv = null, ctx = null, vis = false, raf = 0, t0 = 0, tp = 0, last = -1;
+  function draw(s) {
+    const f = idx(Math.max(0, Math.min(1, s))), i = Math.min(N - 2, Math.floor(f)), t = f - i;
+    const key = Math.round(f * 200); if (key === last) return; last = key;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.globalAlpha = 1; ctx.drawImage(frames[i], 0, 0, cv.width, cv.height);
+    if (t > 0.002) { ctx.globalAlpha = t; ctx.drawImage(frames[i + 1], 0, 0, cv.width, cv.height); }
+  }
   function loop(now) {
     raf = 0; if (!vis) return;
     if (!t0) t0 = now - tp * 1000;
-    tp = ((now - t0) / 1000) % P; show(prof(tp));
+    tp = ((now - t0) / 1000) % P; draw(prof(tp));
     raf = requestAnimationFrame(loop);
   }
-  new IntersectionObserver(e => {
-    vis = e[0].isIntersecting;
-    if (vis) { preload(); if (!reduce && !raf) { t0 = 0; raf = requestAnimationFrame(loop); } }
-  }, { rootMargin: '300px 0px' }).observe(stage);
-  show(0);
+  const start = () => { if (frames && vis && !reduce && !raf) { t0 = 0; raf = requestAnimationFrame(loop); } };
+  let loading = false;
+  function load() {
+    if (loading || reduce) return; loading = true;
+    Promise.all(Array.from({ length: N }, (_, i) => { const im = new Image(); im.src = src(i); return im.decode().then(() => im); }))
+      .then(ims => {
+        frames = ims; cv = document.createElement('canvas');
+        cv.width = ims[0].naturalWidth; cv.height = ims[0].naturalHeight; cv.className = 'sx-cv'; cv.setAttribute('aria-hidden', 'true');
+        ctx = cv.getContext('2d'); draw(0); stage.appendChild(cv); A.style.visibility = 'hidden'; start();
+      }).catch(() => {});
+  }
+  new IntersectionObserver(e => { vis = e[0].isIntersecting; if (vis) { load(); start(); } }, { rootMargin: '300px 0px' }).observe(stage);
 });

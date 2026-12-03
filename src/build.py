@@ -6,7 +6,7 @@ from content import (SPECS, SPEC_NOTES, WARRANTY_YEARS, STORY, EMAIL, PRICE_STD,
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PUB = ROOT / "public"
 BASE = "https://punegork.com/"
-VER = "20261203c"
+VER = "20261203d"
 
 SLUG = {
   "tr": dict(home="index.html", raven="raven.html", own="sahiplik.html", tech="teknoloji.html",
@@ -288,7 +288,6 @@ def susp_section(home=False):
  </div>
  <div class="sx-stage" data-sx="{base}" data-tr="{",".join(str(x) for x in SUSP_TR)}">
   <img class="sx-a" src="{base}-00.webp" srcset="{base}-s-00.webp 640w, {base}-00.webp 1160w" sizes="(max-width:900px) 100vw, 60vw" width="1160" height="1050" alt="{L("Raven arka süspansiyonu: salıncak, rocker, dogbone ve amortisör", "Raven rear suspension: swingarm, rocker, dogbone and shock")}" loading="lazy" draggable="false">
-  <img class="sx-b" src="{base}-00.webp" alt="" aria-hidden="true" width="1160" height="1050" loading="lazy" draggable="false">
  </div>
 </div></section>'''
 
