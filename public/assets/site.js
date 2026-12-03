@@ -302,7 +302,7 @@
   requestAnimationFrame(tick);
 })();
 
-/* arka süspansiyon: kareler önceden çözülüp canvas'a çizilir (src değişiminde boş kare/titreme olmaz); kesintisiz yavaş döngü */
+/* arka süspansiyon: kareler önceden çözülüp canvas'a çizilir (src değişiminde boş kare/titreme olmaz); kesintisiz yavaş döngü; kareler arası geçiş yok (çapraz geçiş hareketli kenarlarda çift görüntü yapıyordu) */
 document.querySelectorAll('.sx-stage').forEach(stage => {
   const base = stage.dataset.sx, TR = stage.dataset.tr.split(',').map(Number), N = TR.length;
   const A = stage.querySelector('.sx-a');
@@ -314,11 +314,10 @@ document.querySelectorAll('.sx-stage').forEach(stage => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let frames = null, cv = null, ctx = null, vis = false, raf = 0, t0 = 0, tp = 0, last = -1;
   function draw(s) {
-    const f = idx(Math.max(0, Math.min(1, s))), i = Math.min(N - 2, Math.floor(f)), t = f - i;
-    const key = Math.round(f * 200); if (key === last) return; last = key;
+    const i = Math.round(idx(Math.max(0, Math.min(1, s))));
+    if (i === last) return; last = i;
     ctx.clearRect(0, 0, cv.width, cv.height);
-    ctx.globalAlpha = 1; ctx.drawImage(frames[i], 0, 0, cv.width, cv.height);
-    if (t > 0.002) { ctx.globalAlpha = t; ctx.drawImage(frames[i + 1], 0, 0, cv.width, cv.height); }
+    ctx.drawImage(frames[i], 0, 0, cv.width, cv.height);
   }
   function loop(now) {
     raf = 0; if (!vis) return;
