@@ -369,50 +369,37 @@
   new IntersectionObserver(e => { e[0].isIntersecting ? v.play().catch(() => {}) : v.pause(); }, { threshold: 0.2 }).observe(v);
 })();
 
-/* interaktif arka süspansiyon: kare dizisi + kaydırıcı + sürükle; bırakınca geri döner */
+/* arka süspansiyon: kare dizisi, kesintisiz yavaş döngü; komşu kareler arasında çapraz geçiş */
 document.querySelectorAll('.sx-stage').forEach(stage => {
   const base = stage.dataset.sx, TR = stage.dataset.tr.split(',').map(Number), N = TR.length;
-  const sec = stage.closest('section'), A = stage.querySelector('.sx-a'), B = stage.querySelector('.sx-b');
-  const rng = sec.querySelector('.sx-range'), out = sec.querySelector('.sx-val');
+  const A = stage.querySelector('.sx-a'), B = stage.querySelector('.sx-b');
   const small = () => stage.clientWidth < 700;
   const src = i => `${base}${small() ? '-s' : ''}-${String(i).padStart(2, '0')}.webp`;
   let loaded = false;
   const preload = () => { if (loaded) return; loaded = true; for (let i = 0; i < N; i++) { const im = new Image(); im.src = src(i); } };
   // travel (0..1) -> kesirli kare indeksi
   const idx = s => { if (s <= 0) return 0; if (s >= 1) return N - 1; let i = 0; while (i < N - 2 && TR[i + 1] < s) i++; return i + (s - TR[i]) / (TR[i + 1] - TR[i]); };
-  let cur = -1;
+  let ca = -1, cb = -1;
   function show(s) {
-    s = Math.max(0, Math.min(1, s));
-    const i = Math.round(idx(s));
-    if (i !== cur) { A.removeAttribute('srcset'); A.src = src(i); cur = i; }
-    const p = Math.round(s * 100); rng.value = Math.round(s * 1000); rng.style.setProperty('--p', p + '%'); out.textContent = p + '%';
+    const f = idx(Math.max(0, Math.min(1, s))), i = Math.min(N - 2, Math.floor(f)), t = f - i;
+    if (i !== ca) { A.removeAttribute('srcset'); A.src = src(i); ca = i; }
+    if (i + 1 !== cb) { B.src = src(i + 1); cb = i + 1; }
+    B.style.opacity = t.toFixed(3);
   }
-  const ease = x => x * x * (3 - 2 * x);
+  // 7 s döngü: yavaşça sık (3 s), kısa bekle, yavaşça aç (3 s), kısa bekle
+  const P = 7, ease = x => 0.5 - 0.5 * Math.cos(Math.PI * x);
+  const prof = t => t < 3 ? ease(t / 3) : t < 3.5 ? 1 : t < 6.5 ? 1 - ease((t - 3.5) / 3) : 0;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let mode = reduce ? 'idle' : 'auto', t0 = 0, idleAt = 0, relFrom = 0, relT = 0, vis = false, raf = 0, s = 0;
-  const prof = t => t < 0.7 ? ease(t / 0.7) : t < 0.95 ? 1 : t < 2.3 ? 1 - ease((t - 0.95) / 1.35) : 0;
+  let vis = false, raf = 0, t0 = 0, tp = 0;
   function loop(now) {
     raf = 0; if (!vis) return;
-    if (mode === 'auto') { if (!t0) t0 = now; s = prof(((now - t0) / 1000) % 3.2); show(s); }
-    else if (mode === 'release') {
-      const u = Math.min(1, (now - relT) / (300 + 900 * relFrom));
-      s = relFrom * (1 - (1 - Math.pow(1 - u, 3))); show(s);
-      if (u >= 1) { mode = 'idle'; idleAt = now; }
-    } else if (mode === 'idle' && !reduce && now - idleAt > 5000) { mode = 'auto'; t0 = 0; }
-    if (mode !== 'hold') raf = requestAnimationFrame(loop);
+    if (!t0) t0 = now - tp * 1000;
+    tp = ((now - t0) / 1000) % P; show(prof(tp));
+    raf = requestAnimationFrame(loop);
   }
-  const kick = () => { if (!raf && vis) raf = requestAnimationFrame(loop); };
-  const hold = v => { mode = 'hold'; s = v; show(s); };
-  const release = () => { if (mode !== 'hold') return; mode = 'release'; relFrom = s; relT = performance.now(); kick(); };
-  rng.addEventListener('input', () => hold(rng.value / 1000));
-  ['change', 'pointerup', 'touchend', 'blur'].forEach(e => rng.addEventListener(e, release));
-  rng.addEventListener('keyup', release);
-  // görsel üzerinde dikey sürükleme
-  let y0 = null, s0 = 0;
-  stage.addEventListener('pointerdown', e => { y0 = e.clientY; s0 = s; stage.setPointerCapture(e.pointerId); hold(s); });
-  stage.addEventListener('pointermove', e => { if (y0 === null) return; hold(s0 + (e.clientY - y0) / (stage.clientHeight * 0.45)); });
-  const up = () => { if (y0 === null) return; y0 = null; release(); };
-  stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
-  new IntersectionObserver(e => { vis = e[0].isIntersecting; if (vis) { preload(); kick(); } }, { rootMargin: '300px 0px' }).observe(stage);
+  new IntersectionObserver(e => {
+    vis = e[0].isIntersecting;
+    if (vis) { preload(); if (!reduce && !raf) { t0 = 0; raf = requestAnimationFrame(loop); } }
+  }, { rootMargin: '300px 0px' }).observe(stage);
   show(0);
 });

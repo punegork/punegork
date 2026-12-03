@@ -6,7 +6,7 @@ from content import (SPECS, SPEC_NOTES, WARRANTY_YEARS, STORY, EMAIL, PRICE_STD,
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PUB = ROOT / "public"
 BASE = "https://punegork.com/"
-VER = "20261203b"
+VER = "20261203c"
 
 SLUG = {
   "tr": dict(home="index.html", raven="raven.html", own="sahiplik.html", tech="teknoloji.html",
@@ -284,15 +284,11 @@ def susp_section(home=False):
   <p class="label">{L("Progresif arka süspansiyon", "Progressive rear suspension")}</p>
   <h2 id="h-susp-{k}">{L("Bas. Bırak. Hisset.", "Push. Release. Feel it.")}</h2>
   <p class="lead">{L("Rocker ve dogbone link, 280 mm amortisörü artan bir oranla sıkıştıracak şekilde tasarlanmıştır. İlk darbede yumuşak, sert inişte kontrollü.", "The rocker and dogbone linkage has been engineered to compress the 280 mm shock at a rising rate. Supple on the first hit, controlled on hard landings.")}</p>
-  <div class="sx-ctl">
-   <input class="sx-range" type="range" min="0" max="1000" step="1" value="0" aria-label="{L("Arka süspansiyonu sıkıştır", "Compress the rear suspension")}">
-   <output class="sx-val">0%</output>
-   <span class="sx-cap">{L("Kaydırıcıyı sürükle ya da görselin üzerinde aşağı çek.", "Drag the slider, or pull down on the image.")}</span>
-  </div>
   {figs([("280 mm", L("Amortisör", "Shock")), ("M16", L("Mafsallar", "Pivots")), ("10 mm", L("6061-T6 link plakaları", "6061-T6 link plates"))])}
  </div>
  <div class="sx-stage" data-sx="{base}" data-tr="{",".join(str(x) for x in SUSP_TR)}">
   <img class="sx-a" src="{base}-00.webp" srcset="{base}-s-00.webp 640w, {base}-00.webp 1160w" sizes="(max-width:900px) 100vw, 60vw" width="1160" height="1050" alt="{L("Raven arka süspansiyonu: salıncak, rocker, dogbone ve amortisör", "Raven rear suspension: swingarm, rocker, dogbone and shock")}" loading="lazy" draggable="false">
+  <img class="sx-b" src="{base}-00.webp" alt="" aria-hidden="true" width="1160" height="1050" loading="lazy" draggable="false">
  </div>
 </div></section>'''
 
