@@ -276,7 +276,7 @@ def systems():
 SUSP_TR = [0.0, 0.019, 0.044, 0.078, 0.121, 0.18, 0.238, 0.306, 0.379, 0.451, 0.524, 0.602, 0.675, 0.743, 0.806, 0.869, 0.913, 0.956, 0.981, 1.0]
 
 def susp_section(home=False):
-    base = f"{pre()}assets/img/susp/link"
+    base = f"{pre()}assets/img/susp/link-r"
     hid = L("arka-suspansiyon", "rear-suspension")
     k = "h" if home else "r"
     return f'''<section class="band susp-x{" an" if home else " rule"}" id="{hid}" aria-labelledby="h-susp-{k}"><div class="wrap sx-g">
