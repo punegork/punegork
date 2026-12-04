@@ -430,3 +430,9 @@ select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,va
 .spec-notes li::marker{font-size:12px}
 .trust h3{margin:0 0 10px}
 .trust .label{margin-bottom:10px}
+/* süspansiyon katmanları: aynı gövde görseli 3 parçaya kırpılır (yaylı kütle / salıncak / maşa alt borusu) */
+.hero-bike .body.sa,.hero-bike .body.fl{position:absolute;left:0;top:0}
+.hero-bike .body{transform-origin:0 0}
+.hero-bike .body:not(.sa):not(.fl){clip-path:polygon(0% 0%,100% 0%,100% 57.911%,77.736% 40.951%,71.517% 45.191%,71.517% 100%,33.893% 100%,34.515% 72.389%,35.137% 66.184%,35.759% 62.048%,36.629% 58.118%,36.816% 56.36%,37.002% 52.017%,35.448% 51.396%,34.08% 50.465%,32.96% 49.224%,31.405% 49.328%,30.597% 49.948%,29.229% 49.121%,27.363% 48.604%,0% 51.706%)}
+.hero-bike .body.sa{clip-path:polygon(0% 51.706%,27.363% 48.604%,29.229% 49.121%,30.597% 49.948%,31.405% 49.328%,32.96% 49.224%,34.08% 50.465%,35.448% 51.396%,37.002% 52.017%,36.816% 56.36%,36.629% 58.118%,35.759% 62.048%,35.137% 66.184%,34.515% 72.389%,33.893% 100%,0% 100%)}
+.hero-bike .body.fl{clip-path:polygon(71.517% 45.191%,77.736% 40.951%,100% 57.911%,100% 100%,71.517% 100%)}

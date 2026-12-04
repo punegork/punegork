@@ -230,6 +230,60 @@
     sm: { el: q('.rider.sm'), bike: q('.sm .bike'), wr: q('.sm .wh.rear'), wf: q('.sm .wh.front'), r: 235 / 1608, ar: 0, af: 0, wr0: 0, wf0: 0, px: 0 },
     or: { el: q('.rider.or'), bike: q('.or .bike'), wr: q('.or .wh.rear'), wf: q('.or .wh.front'), r: 245.5 / 1608, ar: 0, af: 0, wr0: 0, wf0: 0, px: 0 }
   };
+  /* süspansiyon: gövde görseli CSS clip-path ile yaylı kütle / salıncak / maşa alt borusu olarak 3 katmana ayrılır.
+     Geometri 1608×967 görsel pikseli (y aşağı). Render pozu = maşa tam açık; arka salıncak render açısında. */
+  const G = { Af: [1326.5, 687.5], Ar: [281.5, 687.5], P: [604, 518], u: [-0.385, -0.923], gy: 687.5,
+              F: { sag: 18, max: 58 }, Rr: { sag: 14, max: 42 } };   // yerde sıkışma limitleri (px@1608)
+  const SUS = { w: 2 * Math.PI * 2.1, z: 0.32 };                       // doğal frekans [rad/s], sönüm oranı
+  for (const k of ['sm', 'or']) {
+    const o = R[k];
+    o.sp = q('.' + k + ' .body:not(.sa):not(.fl)'); o.sa = q('.' + k + ' .sa'); o.fl = q('.' + k + ' .fl');
+    Object.assign(o, { zf: G.F.sag, vf: 0, zr: G.Rr.sag, vr: 0, v: 0, ax: 0, fUp: false, rUp: false, a0: 0, dfx: 0 });
+  }
+  const PXM = 836;                                                     // ≈px@1608 / m (aks arası ~1.25 m)
+  const bump = x => Math.sin(x * 0.021) * 0.55 + Math.sin(x * 0.057 + 1.3) * 0.3 + Math.sin(x * 0.131 + 0.4) * 0.15;
+  function suspension(k, st, dt, groundX, dirt) {
+    const o = R[k], sc = W / 1608;
+    // boylamsal ivme (g) → yük transferi; dalgalanmaya karşı alçak geçiren
+    const axg = Math.max(-1.3, Math.min(1.3, o.ax / (sc * PXM * 9.81)));
+    const da = dt > 0 ? (st.a - o.a0) / dt : 0; o.a0 = st.a;             // pitch hızı [deg/s]
+    const fUp = st.a < -1.5, rUp = st.a > 1.5;
+    // tekerin yere inişi: aks dikey hızı ≈ ω·L → sıkışma hızına darbe
+    const L = G.Af[0] - G.Ar[0], hit = Math.min(Math.abs(da) * Math.PI / 180 * L * 0.55, 520);
+    if (o.fUp && !fUp) o.vf += hit;
+    if (o.rUp && !rUp) o.vr += hit;
+    o.fUp = fUp; o.rUp = rUp;
+    let tf = G.F.sag - 22 * axg, tr = G.Rr.sag + 18 * axg;
+    if (fUp) { tf = 0; tr = G.Rr.sag + 16 + 10 * Math.max(axg, 0); }   // wheelie: ön boşta tam açık, arka tüm yükte
+    if (rUp) { tr = 0; tf = G.F.max - 4; }                              // stoppie: arka boşta, ön dipte
+    if (dirt > 0) {                                                      // toprak: yol pürüzü tekerden girer
+      const xf = groundX + G.Af[0] * sc, xr = groundX + G.Ar[0] * sc, n = 7 * dirt;
+      if (!fUp) tf += n * bump(xf / sc); if (!rUp) tr += n * bump(xr / sc);
+    }
+    const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n, w2 = SUS.w * SUS.w, c = 2 * SUS.z * SUS.w;
+    for (let i = 0; i < n; i++) {
+      o.vf += (w2 * (tf - o.zf) - c * o.vf) * h; o.zf += o.vf * h;
+      o.vr += (w2 * (tr - o.zr) - c * o.vr) * h; o.zr += o.vr * h;
+      if (o.zf < 0) { o.zf = 0; o.vf = Math.max(o.vf, 0); } else if (o.zf > G.F.max) { o.zf = G.F.max; o.vf = Math.min(o.vf, 0); }
+      if (o.zr < 0) { o.zr = 0; o.vr = Math.max(o.vr, 0); } else if (o.zr > G.Rr.max) { o.zr = G.Rr.max; o.vr = Math.min(o.vr, 0); }
+    }
+    // kinematik: maşa ekseni boyunca kayma, salıncak pivot etrafında dönme; iki teker merkezi yer çizgisinde kalır
+    const a = [G.Af[0] + o.zf * G.u[0], G.Af[1] + o.zf * G.u[1]];
+    const vx = G.Ar[0] - G.P[0], vy = G.Ar[1] - G.P[1], phi = o.zr / Math.hypot(vx, vy);
+    const cp = Math.cos(phi), sp = Math.sin(phi);
+    const b = [G.P[0] + cp * vx - sp * vy, G.P[1] + sp * vx + cp * vy];   // R(phi): vx<0 olduğundan aks yukarı çıkar
+    const th = Math.atan2(-(a[1] - b[1]), a[0] - b[0]), ct = Math.cos(th), st2 = Math.sin(th);
+    const tx = G.Ar[0] - (ct * b[0] - st2 * b[1]), ty = G.gy - (st2 * b[0] + ct * b[1]);
+    const m = (A, B, C, D, E, F) => `matrix(${A.toFixed(5)},${B.toFixed(5)},${C.toFixed(5)},${D.toFixed(5)},${(E * sc).toFixed(2)},${(F * sc).toFixed(2)})`;
+    o.sp.style.transform = m(ct, st2, -st2, ct, tx, ty);
+    // salıncak: S ∘ Rot_P(phi)
+    const rc = cp, rs = sp, ex = G.P[0] - rc * G.P[0] + rs * G.P[1], ey = G.P[1] - rs * G.P[0] - rc * G.P[1];
+    o.sa.style.transform = m(ct * rc - st2 * rs, st2 * rc + ct * rs, -(ct * rs + st2 * rc), -st2 * rs + ct * rc, ct * ex - st2 * ey + tx, st2 * ex + ct * ey + ty);
+    // maşa alt borusu: S ∘ T(zf·u)
+    const fx = o.zf * G.u[0], fy = o.zf * G.u[1];
+    o.fl.style.transform = m(ct, st2, -st2, ct, ct * fx - st2 * fy + tx, st2 * fx + ct * fy + ty);
+    o.dfx = (ct * a[0] - st2 * a[1] + tx - G.Af[0]) * sc;               // ön teker yatay kayması (aks arası kısalır)
+  }
   const ss = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
   const kf = (pts, t) => {               // [ [t, deg], ... ] smoothstep interpolation
     if (t <= pts[0][0]) return pts[0][1];
@@ -277,7 +331,7 @@
     if (frontUp) o.wf0 *= Math.exp(-dt / 3.5); else o.wf0 = roll / Math.max(dt, 1e-3);
     if (rearUp) o.wr0 *= Math.exp(-dt / 1.1); else o.wr0 = roll / Math.max(dt, 1e-3);
     o.af = (o.af + o.wf0 * dt) % 360; o.ar = (o.ar + o.wr0 * dt) % 360;
-    o.wf.style.transform = `rotate(${o.af}deg)`; o.wr.style.transform = `rotate(${o.ar}deg)`;
+    o.wf.style.transform = `translateX(${o.dfx.toFixed(2)}px) rotate(${o.af}deg)`; o.wr.style.transform = `rotate(${o.ar}deg)`;
   }
   function tick(now) {
     if (!running) return;
@@ -290,6 +344,9 @@
       o.el.style.visibility = st.on ? 'visible' : 'hidden';
       if (!st.on) { o.px = st.x; continue; }
       const dx = (st.x - o.px) + s.cam * dt; o.px = st.x;
+      const v = Math.abs(dx) < W && dt > 0 ? dx / dt : o.v;
+      o.ax += ((dt > 0 ? (v - o.v) / dt : 0) - o.ax) * Math.min(1, dt * 12); o.v = v;
+      suspension(k, st, dt, cam + st.x, k === 'or' ? s.dirt : 0);
       o.el.style.transform = `translateX(${st.x.toFixed(1)}px)`;
       o.bike.style.transform = `rotate(${st.a.toFixed(2)}deg)`;
       wheels(k, st, Math.abs(dx) < W ? dx : 0, dt);
