@@ -233,32 +233,39 @@
   /* süspansiyon: gövde görseli CSS clip-path ile yaylı kütle / salıncak / maşa alt borusu olarak 3 katmana ayrılır.
      Geometri 1608×967 görsel pikseli (y aşağı). Render pozu = maşa tam açık; arka salıncak render açısında. */
   const G = { Af: [1326.5, 687.5], Ar: [281.5, 687.5], P: [604, 518], u: [-0.385, -0.923], gy: 687.5,
-              F: { sag: 18, max: 58 }, Rr: { sag: 14, max: 42 } };   // yerde sıkışma limitleri (px@1608)
-  const SUS = { w: 2 * Math.PI * 2.1, z: 0.32 };                       // doğal frekans [rad/s], sönüm oranı
+              F: { sag: 22, max: 58 }, Rr: { sag: 16, max: 42 } };   // yerde sıkışma limitleri (px@1608)
+  const SUS = { w: 2 * Math.PI * 2.1, z: 0.26 };                       // doğal frekans [rad/s], sönüm oranı
   for (const k of ['sm', 'or']) {
     const o = R[k];
     o.sp = q('.' + k + ' .body:not(.sa):not(.fl)'); o.sa = q('.' + k + ' .sa'); o.fl = q('.' + k + ' .fl');
     Object.assign(o, { zf: G.F.sag, vf: 0, zr: G.Rr.sag, vr: 0, v: 0, ax: 0, fUp: false, rUp: false, a0: 0, dfx: 0 });
   }
   const PXM = 836;                                                     // ≈px@1608 / m (aks arası ~1.25 m)
-  const bump = x => Math.sin(x * 0.021) * 0.55 + Math.sin(x * 0.057 + 1.3) * 0.3 + Math.sin(x * 0.131 + 0.4) * 0.15;
+  /* yol profili (px@1608, x: zemin konumu px@1608). v0≈1450 px/s'de 0.009 → ~2 Hz: süspansiyon rezonansına yakın, gözle görülür */
+  const bump = x => Math.sin(x * 0.0091) * 0.5 + Math.sin(x * 0.0157 + 1.3) * 0.32 + Math.sin(x * 0.031 + 0.4) * 0.18;
   function suspension(k, st, dt, groundX, dirt) {
     const o = R[k], sc = W / 1608;
     // boylamsal ivme (g) → yük transferi; dalgalanmaya karşı alçak geçiren
     const axg = Math.max(-1.3, Math.min(1.3, o.ax / (sc * PXM * 9.81)));
     const da = dt > 0 ? (st.a - o.a0) / dt : 0; o.a0 = st.a;             // pitch hızı [deg/s]
+    const daP = o.da || 0; o.da = daP + (da - daP) * Math.min(1, dt * 10);
+    const dda = dt > 0 ? (o.da - daP) / dt : 0;                          // pitch ivmesi [deg/s²]
+    o.dda = (o.dda || 0) + (dda - (o.dda || 0)) * Math.min(1, dt * 8);
     const fUp = st.a < -1.5, rUp = st.a > 1.5;
-    // tekerin yere inişi: aks dikey hızı ≈ ω·L → sıkışma hızına darbe
-    const L = G.Af[0] - G.Ar[0], hit = Math.min(Math.abs(da) * Math.PI / 180 * L * 0.55, 520);
-    if (o.fUp && !fUp) o.vf += hit;
-    if (o.rUp && !rUp) o.vr += hit;
+    // geçiş darbeleri: kalkışta arka çöker, inişte ön/arka yere çarpar (sıkışma hızına impuls)
+    if (!o.fUp && fUp) o.vr += 240;
+    if (o.fUp && !fUp) o.vf += 520;
+    if (!o.rUp && rUp) { o.vf += 260; o.vr += 300; }                // stoppie başı: arka önce basılır, sonra kalkarken açılır
+    if (o.rUp && !rUp) o.vr += 420;
     o.fUp = fUp; o.rUp = rUp;
     let tf = G.F.sag - 22 * axg, tr = G.Rr.sag + 18 * axg;
-    if (fUp) { tf = 0; tr = G.Rr.sag + 16 + 10 * Math.max(axg, 0); }   // wheelie: ön boşta tam açık, arka tüm yükte
-    if (rUp) { tr = 0; tf = G.F.max - 4; }                              // stoppie: arka boşta, ön dipte
-    if (dirt > 0) {                                                      // toprak: yol pürüzü tekerden girer
-      const xf = groundX + G.Af[0] * sc, xr = groundX + G.Ar[0] * sc, n = 7 * dirt;
-      if (!fUp) tf += n * bump(xf / sc); if (!rUp) tr += n * bump(xr / sc);
+    if (fUp) { tf = 0; tr = G.Rr.sag + 6 + 10 * Math.max(axg, 0); }    // wheelie: ön boşta tam açık, arka tüm yükte
+    if (rUp) { tr = 0; tf = G.F.max - 4; }
+    // açı değişimi: yükselirken pitch ivmesi arkayı basar, dönüş yavaşlarken salıncak geri açılır (wheelie başı + denge salınımı)
+    if (!rUp && st.a < 0) tr -= 0.32 * Math.max(-70, Math.min(70, o.dda));                              // stoppie: arka boşta, ön dipte
+    {                                                                    // yol girdisi: asfaltta hafif dalga, toprakta belirgin pürüz
+      const xf = groundX / sc + G.Af[0], xr = groundX / sc + G.Ar[0], n = 4 + 14 * dirt;
+      if (!fUp) tf += n * bump(xf); if (!rUp) tr += n * bump(xr + 400);
     }
     const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n, w2 = SUS.w * SUS.w, c = 2 * SUS.z * SUS.w;
     for (let i = 0; i < n; i++) {
