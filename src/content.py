@@ -11,8 +11,8 @@ SPECS = [
   ("performans", "performance", "Performans", "Performance", [
     ("Tepe elektriksel güç", "Peak electrical power", "6,72 kW (9,14 PS)", "6.72 kW (9.14 PS)"),
     ("Motor torku", "Motor torque", "44 Nm", "44 Nm"),
-    ("Arka tekerlek torku", "Rear wheel torque", "238 Nm", "238 Nm"),
-    ("Azami hız", "Top speed", "103 km/sa<sup>1</sup>", "103 km/h<sup>1</sup>"),
+    ("Arka tekerlek torku", "Rear wheel torque", "253 Nm", "253 Nm"),
+    ("Azami hız", "Top speed", "82 km/sa<sup>1</sup>", "82 km/h<sup>1</sup>"),
     ("Toplam ağırlık", "Total weight", "65 kg", "65 kg"),
     ("Güç/ağırlık oranı", "Power-to-weight", "103 W/kg", "103 W/kg"),
   ]),

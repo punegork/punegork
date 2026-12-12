@@ -247,9 +247,9 @@ def systems():
       lg=[("A", L("Batarya", "Battery")), ("B", L("Motor sürücüsü", "Motor controller")), ("C", L("Üç faz hattı", "Three-phase leads")), ("D", L("BLDC motor", "BLDC motor")), ("E", L("Kontrol ve sinyal hattı", "Control and signal wiring"))]),
      dict(id=L("tahrik", "drive"), label=L("Tahrik", "Drive"), img="story-drive",
       h=L("Kayış, jackshaft, zincir.", "Belt, jackshaft, chain."),
-      p=[L("BLDC motorun gücü arka tekere iki kademede aktarılmıştır: sessiz, yağsız bir kayış ve ardından 428 zincir. 5,76 : 1 toplam redüksiyon, arka tekerde 238 Nm tork.", "Power from the BLDC motor reaches the rear wheel in two stages: a silent, lubrication-free belt, then a 428 chain. 5.76 : 1 overall reduction, 238 Nm at the rear wheel."),
+      p=[L("BLDC motorun gücü arka tekere iki kademede aktarılmıştır: sessiz, yağsız bir kayış ve ardından 428 zincir. 5,76 : 1 toplam redüksiyon, arka tekerde 253 Nm tork.", "Power from the BLDC motor reaches the rear wheel in two stages: a silent, lubrication-free belt, then a 428 chain. 5.76 : 1 overall reduction, 253 Nm at the rear wheel."),
          L("Jackshaft salıncak pivotuyla eş eksenlidir. Süspansiyon çalışırken zincir boyu sabittir.", "The jackshaft is coaxial with the swingarm pivot. Chain length never changes as the suspension works.")],
-      f=[("238 Nm", L("Arka teker torku", "Rear wheel torque")), ("5,76 : 1" if LANG == "tr" else "5.76 : 1", L("Redüksiyon", "Reduction")), ("22·40·12·38", L("Diş sayıları", "Tooth counts"))],
+      f=[("253 Nm", L("Arka teker torku", "Rear wheel torque")), ("5,76 : 1" if LANG == "tr" else "5.76 : 1", L("Redüksiyon", "Reduction")), ("22·40·12·38", L("Diş sayıları", "Tooth counts"))],
       lg=[("A", L("Motor, 22T kasnak", "Motor, 22T pulley")), ("B", L("Kayış", "Belt")), ("C", L("Jackshaft: 40T kasnak, 12T dişli", "Jackshaft: 40T pulley, 12T sprocket")), ("D", L("428 zincir", "428 chain")), ("E", L("Arka teker, 38T", "Rear wheel, 38T"))]),
      dict(id=L("sasi", "chassis"), label=L("Şasi", "Chassis"), img="story-head",
       h=L("Modüler alüminyum şasi.", "Modular aluminium chassis."),
@@ -433,15 +433,15 @@ def p_raven():
                           "Off-road e-bike: 72 V battery, modular bolted 6061-T6 aluminium chassis, progressive rear suspension. 1-year manufacturer warranty; Raven-specific parts are made in Türkiye and spare parts are supplied domestically. Personalisable with side covers, personalised graphics, a FOX 40 fork kit and Raven-specific parts."),
           "image": BASE + "assets/img/og-raven.png", "category": "Off-road electric motorcycle",
           "countryOfAssembly": "TR",
-          "additionalProperty": [prop(L("Azami hız", "Top speed"), 103, "KMH"), prop(L("Batarya gerilimi", "Battery voltage"), 72, "VLT"),
+          "additionalProperty": [prop(L("Azami hız", "Top speed"), 82, "KMH"), prop(L("Batarya gerilimi", "Battery voltage"), 72, "VLT"),
                                  prop(L("Batarya enerjisi", "Battery energy"), 3.6, "KWH"), prop(L("Toplam ağırlık", "Total weight"), 65, "KGM"),
                                  prop(L("Kullanım sınıfı", "Use category"), L("Off-road; arazi, pist ve özel alan", "Off-road; terrain, tracks and private land"))],
           "offers": {"@type": "Offer", "price": str(PRICE_LAUNCH), "priceCurrency": "TRY", "availability": "https://schema.org/PreOrder", "url": canon(LANG, "reserve"),
                      "warranty": warranty,
                      "priceSpecification": {"@type": "PriceSpecification", "price": str(PRICE_LAUNCH), "priceCurrency": "TRY"}}}
     return page("raven", L("Raven — teknik özellikler ve konfigürasyonlar", "Raven — specifications and configurations"),
-                L("Raven off-road e-bike: 72 V 50 Ah, FOC, 103 km/sa azami hız, 8 mm 6061-T6 modüler şasi, progresif link. 1 yıl üretici garantisi, Türkiye'de üretilen parçalar, kişiselleştirme.",
-                  "Raven off-road e-bike: 72 V 50 Ah, FOC, 103 km/h top speed, 8 mm 6061-T6 modular chassis, progressive linkage. 1-year manufacturer warranty, parts made in Türkiye, personalisation."), body, ld)
+                L("Raven off-road e-bike: 72 V 50 Ah, FOC, 82 km/sa azami hız, 8 mm 6061-T6 modüler şasi, progresif link. 1 yıl üretici garantisi, Türkiye'de üretilen parçalar, kişiselleştirme.",
+                  "Raven off-road e-bike: 72 V 50 Ah, FOC, 82 km/h top speed, 8 mm 6061-T6 modular chassis, progressive linkage. 1-year manufacturer warranty, parts made in Türkiye, personalisation."), body, ld)
 
 def p_own():
     steps = [
@@ -621,8 +621,8 @@ FAQ = [
   ("Raven, arazi, pist ve özel alan kullanımı için tasarlanmış bir off-road e-bike'tır. Bu sınıftaki off-road araçlar gibi trafik tescili kapsamında değildir; kamuya açık yollarda değil, arazide, pistte ve izinli özel alanlarda, kask ve koruyucu ekipmanla sürülür.",
    "Raven is an off-road e-bike designed for terrain, tracks and private land. Like other machines in the off-road category, it falls outside road registration; it is ridden off-road, on track and on permitted private land rather than on public roads, with a helmet and protective gear.")),
  (("Menzil ve azami hız nedir?", "What are the range and top speed?"),
-  ("Menzil ekonomik sürüşte 160–220 km, asfaltta 85–105 km, arazide 45–80 km. Azami hız 103 km/sa; bu değer sürücü ağırlığına ve sürüş koşullarına bağlı olarak artabilir veya azalabilir.",
-   "Range is 160–220 km in economy riding, 85–105 km on tarmac and 45–80 km off-road. Top speed is 103 km/h; this may rise or fall depending on rider weight and riding conditions.")),
+  ("Menzil ekonomik sürüşte 160–220 km, asfaltta 85–105 km, arazide 45–80 km. Azami hız 82 km/sa; bu değer sürücü ağırlığına ve sürüş koşullarına bağlı olarak artabilir veya azalabilir.",
+   "Range is 160–220 km in economy riding, 85–105 km on tarmac and 45–80 km off-road. Top speed is 82 km/h; this may rise or fall depending on rider weight and riding conditions.")),
  (("Dijital araç profili nedir?", "What is the digital vehicle profile?"),
   ("Size özel bir erişim koduyla açılan sayfadır. Aracınızın üretim aşamasını, araç bilgilerini ve servis geçmişini gösterir. Topluluk etkinlikleri için katılım tercihinizi de buradan yönetirsiniz.",
    "A page opened with your private access code. It shows your vehicle's build stage, vehicle details and service history, and lets you manage your opt-in for community events.")),
