@@ -11,7 +11,7 @@ SPECS = [
   ("performans", "performance", "Performans", "Performance", [
     ("Tepe elektriksel güç", "Peak electrical power", "6,72 kW (9,14 PS)", "6.72 kW (9.14 PS)"),
     ("Motor torku", "Motor torque", "44 Nm", "44 Nm"),
-    ("Arka tekerlek torku", "Rear wheel torque", "190 Nm", "190 Nm"),
+    ("Arka tekerlek torku", "Rear wheel torque", "238 Nm", "238 Nm"),
     ("Azami hız", "Top speed", "103 km/sa<sup>1</sup>", "103 km/h<sup>1</sup>"),
     ("Toplam ağırlık", "Total weight", "65 kg", "65 kg"),
     ("Güç/ağırlık oranı", "Power-to-weight", "103 W/kg", "103 W/kg"),
@@ -48,8 +48,8 @@ SPECS = [
     ("Motor tipi", "Motor type", "BLDC", "BLDC"),
     ("Motor ağırlığı", "Motor weight", "9 kg", "9 kg"),
     ("Birinci kademe", "Primary stage", "22T → 40T kayış", "22T → 40T belt"),
-    ("İkinci kademe", "Secondary stage", "15T → 38T 428 zincir", "15T → 38T 428 chain"),
-    ("Toplam redüksiyon", "Overall reduction", "4,61 : 1", "4.61 : 1"),
+    ("İkinci kademe", "Secondary stage", "12T → 38T 428 zincir", "12T → 38T 428 chain"),
+    ("Toplam redüksiyon", "Overall reduction", "5,76 : 1", "5.76 : 1"),
     ("Jackshaft", "Jackshaft", "Salıncak pivotuyla eş eksenli", "Coaxial with the swingarm pivot"),
   ]),
   ("sasi", "chassis", "Şasi", "Chassis", [
