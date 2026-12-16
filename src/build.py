@@ -1,12 +1,12 @@
 """Punegork statik site üreticisi: python3 src/build.py  ->  public/ (TR kök, EN /en/)"""
 import json, pathlib, html as H
-from content import (SPECS, SPEC_NOTES, WARRANTY_YEARS, STORY, EMAIL, PRICE_STD, PRICE_LAUNCH,
+from content import (SPECS, SPEC_NOTES, WARRANTY_YEARS, STORY, EMAIL, PRICE_STD, PRICE_LAUNCH, SHOW_PRICE,
                      PRICE_STD_TR, PRICE_STD_EN, PRICE_LAUNCH_TR, PRICE_LAUNCH_EN, ADV_TR, ADV_EN, COLORS, COLOR_DEFAULT)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PUB = ROOT / "public"
 BASE = "https://punegork.com/"
-VER = "20261204a"
+VER = "20261216a"
 
 SLUG = {
   "tr": dict(home="index.html", raven="raven.html", own="sahiplik.html", tech="teknoloji.html",
@@ -138,6 +138,8 @@ def phead(label, h1, lead, extra=""):
     return f'<section class="phead"><div class="wrap"><p class="label">{label}</p><h1>{h1}</h1><p class="lead">{lead}</p>{extra}</div></section>'
 
 def price_block(big=True):
+    if not SHOW_PRICE:
+        return ""
     return f'''<div class="pricebox">
  <div><span class="mute">{L("Lansman serisi", "Launch series")}</span><div class="price">{LAUNCH()}</div></div>
  <div class="pb-side"><span class="mute">{L("Standart fiyat", "Standard price")}</span><b>{STD()}</b>
@@ -218,7 +220,7 @@ def launch_band():
  <div class="split">
   <div><p class="label">{L("Lansman serisi", "Launch series")}</p>
    <h2 id="h-launch" class="serial">9<span> {L("adet", "units")}</span></h2>
-   <p class="lead">{L("Raven lansman serisi 9 adetle sınırlıdır. Lansman fiyatı yalnızca bu seriye aittir.", "The Raven launch series is limited to 9 units. The launch price belongs to this series alone.")}</p></div>
+   <p class="lead">{L("Raven lansman serisi 9 adetle sınırlıdır. Lansman fiyatı yalnızca bu seriye aittir.", "The Raven launch series is limited to 9 units. The launch price belongs to this series alone.") if SHOW_PRICE else L("Raven lansman serisi 9 adetle sınırlıdır.", "The Raven launch series is limited to 9 units.")}</p></div>
   <div>{price_block()}</div>
  </div>
  <div style="margin-top:44px">{units()}</div>
@@ -436,9 +438,9 @@ def p_raven():
           "additionalProperty": [prop(L("Azami hız", "Top speed"), 82, "KMH"), prop(L("Batarya gerilimi", "Battery voltage"), 72, "VLT"),
                                  prop(L("Batarya enerjisi", "Battery energy"), 3.6, "KWH"), prop(L("Toplam ağırlık", "Total weight"), 65, "KGM"),
                                  prop(L("Kullanım sınıfı", "Use category"), L("Off-road; arazi, pist ve özel alan", "Off-road; terrain, tracks and private land"))],
-          "offers": {"@type": "Offer", "price": str(PRICE_LAUNCH), "priceCurrency": "TRY", "availability": "https://schema.org/PreOrder", "url": canon(LANG, "reserve"),
+          **({"offers": {"@type": "Offer", "price": str(PRICE_LAUNCH), "priceCurrency": "TRY", "availability": "https://schema.org/PreOrder", "url": canon(LANG, "reserve"),
                      "warranty": warranty,
-                     "priceSpecification": {"@type": "PriceSpecification", "price": str(PRICE_LAUNCH), "priceCurrency": "TRY"}}}
+                     "priceSpecification": {"@type": "PriceSpecification", "price": str(PRICE_LAUNCH), "priceCurrency": "TRY"}}} if SHOW_PRICE else {})}
     return page("raven", L("Raven — teknik özellikler ve konfigürasyonlar", "Raven — specifications and configurations"),
                 L("Raven off-road e-bike: 72 V 50 Ah, FOC, 82 km/sa azami hız, 8 mm 6061-T6 modüler şasi, progresif link. 1 yıl üretici garantisi, Türkiye'de üretilen parçalar, kişiselleştirme.",
                   "Raven off-road e-bike: 72 V 50 Ah, FOC, 82 km/h top speed, 8 mm 6061-T6 modular chassis, progressive linkage. 1-year manufacturer warranty, parts made in Türkiye, personalisation."), body, ld)
@@ -569,7 +571,7 @@ def p_reserve():
 <section class="band tight"><div class="wrap split">
  <div>
   {price_block()}
-  <p class="mute" style="margin:14px 0 30px;font-size:15px">{L("Lansman fiyatı yalnızca bu dokuz araca aittir. Vergi, ödeme planı ve teslim koşulları yazılı sözleşmede yer alır.", "The launch price belongs to these nine units alone. Tax, payment schedule and delivery terms are set out in the written agreement.")}</p>
+  <p class="mute" style="margin:14px 0 30px;font-size:15px">{L("Lansman fiyatı yalnızca bu dokuz araca aittir. Vergi, ödeme planı ve teslim koşulları yazılı sözleşmede yer alır.", "The launch price belongs to these nine units alone. Tax, payment schedule and delivery terms are set out in the written agreement.") if SHOW_PRICE else L("Fiyat, ödeme planı ve teslim koşulları yazılı sözleşmede yer alır.", "Price, payment schedule and delivery terms are set out in the written agreement.")}</p>
   {units()}
   <p class="status-line" data-launch-line aria-live="polite">{L("Güncel durum yükleniyor.", "Loading current status.")}</p>
   <h3 style="margin-top:44px">{L("Her lansman Raven'ı ile", "Every launch Raven comes with")}</h3>
@@ -579,8 +581,9 @@ def p_reserve():
  <div>{form}</div>
 </div></section>'''
     return page("reserve", L("Rezervasyon — Raven lansman serisi", "Reserve — Raven launch series"),
-                L("Raven lansman serisi: 9 adet. Lansman fiyatı 230.000 TL, standart fiyat 300.000 TL. Ücretsiz ve bağlayıcı olmayan başvuru.",
-                  "Raven launch series: 9 units. Launch price TRY 230,000, standard price TRY 300,000. Free, non-binding application."), body)
+                (L(f"Raven lansman serisi: 9 adet. Lansman fiyatı {PRICE_LAUNCH_TR}, standart fiyat {PRICE_STD_TR}. Ücretsiz ve bağlayıcı olmayan başvuru.",
+                  f"Raven launch series: 9 units. Launch price {PRICE_LAUNCH_EN}, standard price {PRICE_STD_EN}. Free, non-binding application.") if SHOW_PRICE else
+                 L("Raven lansman serisi: 9 adet. Ücretsiz ve bağlayıcı olmayan başvuru.", "Raven launch series: 9 units. Free, non-binding application.")), body)
 
 def p_contact():
     form = f'''<form class="formcard" data-form="contact" novalidate>
@@ -612,8 +615,11 @@ FAQ = [
   ("Başvuru formunu doldurursunuz; ücretsiz ve bağlayıcı değildir. Görüşmede konfigürasyonu ve teslim takvimini belirleriz. Fiyat, ödeme planı ve teslim koşulları yazılı sözleşmeyle kesinleşir.",
    "You submit the application; it is free and non-binding. In a consultation we set the configuration and delivery schedule. Price, payment schedule and delivery terms are fixed in a written agreement.")),
  (("Lansman serisi nedir, fiyatı nedir?", "What is the launch series and its price?"),
-  ("Lansman serisi 9 adetle sınırlıdır. Lansman fiyatı 230.000 TL, standart fiyat 300.000 TL. Lansman fiyatı yalnızca bu dokuz araca aittir.",
-   "The launch series is limited to 9 units. Launch price TRY 230,000, standard price TRY 300,000. The launch price belongs to these nine units alone.")),
+  (f"Lansman serisi 9 adetle sınırlıdır. Lansman fiyatı {PRICE_LAUNCH_TR}, standart fiyat {PRICE_STD_TR}. Lansman fiyatı yalnızca bu dokuz araca aittir.",
+   f"The launch series is limited to 9 units. Launch price {PRICE_LAUNCH_EN}, standard price {PRICE_STD_EN}. The launch price belongs to these nine units alone.")) if SHOW_PRICE else
+ (("Lansman serisi nedir?", "What is the launch series?"),
+  ("Lansman serisi 9 adetle sınırlıdır. Fiyat bilgisi için bizimle iletişime geçin.",
+   "The launch series is limited to 9 units. Contact us for pricing.")),
  (("Supermoto ile Off-Road arasındaki fark nedir?", "What is the difference between Supermoto and Off-Road?"),
   ("Şasi, batarya ve aktarma aynıdır. Supermoto; 1.60×16 ön ve 1.85×16 arka telli jantları ve supermoto lastikleriyle sert zemin ve pist için. Off-Road; 17 inç telli jantları ve dişli lastikleriyle toprak, çakıl ve patika için.",
    "Chassis, battery and drivetrain are identical. Supermoto runs 1.60×16 front and 1.85×16 rear spoked rims with supermoto tyres, for hard ground and track. Off-Road runs 17-inch spoked rims with knobby tyres, for dirt, gravel and trail.")),
@@ -648,7 +654,7 @@ def p_faq():
     body = phead(L("Destek", "Support"), L("Sıkça sorulan sorular.", "Frequently asked questions."), L("Raven, lansman serisi ve sahiplik hakkında.", "About Raven, the launch series and ownership.")) + \
         f'<section class="band tight"><div class="wrap split"><div class="faq">{items}</div><div><h3>{L("Yanıtını bulamadın mı?", "Didn’t find your answer?")}</h3><p class="mute">{L("Bize yazın, ekibimiz yanıtlasın.", "Write to us and our team will reply.")}</p><a class="btn" href="{a("contact")}">{L("İletişim", "Contact")} {ARR}</a></div></div></section>'
     ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": L(*q), "acceptedAnswer": {"@type": "Answer", "text": L(*ans)}} for q, ans in FAQ]}
-    return page("faq", L("Sıkça sorulan sorular", "FAQ"), L("Raven rezervasyonu, lansman fiyatı, Supermoto ve Off-Road, 1 yıl garanti, yerli üretim ve yedek parça, kişiselleştirme ve Punegork hakkında sorular.", "Questions about Raven reservations, launch pricing, Supermoto and Off-Road, the 1-year warranty, local production and spare parts, personalisation and Punegork."), body, ld)
+    return page("faq", L("Sıkça sorulan sorular", "FAQ"), L("Raven rezervasyonu, lansman serisi, Supermoto ve Off-Road, 1 yıl garanti, yerli üretim ve yedek parça, kişiselleştirme ve Punegork hakkında sorular.", "Questions about Raven reservations, the launch series, Supermoto and Off-Road, the 1-year warranty, local production and spare parts, personalisation and Punegork."), body, ld)
 
 PRIVACY_TR = f'''<p class="mute">Son güncelleme: 30 Kasım 2026</p>
 <h2>Kısaca</h2><p>Bu site çerez, analitik, reklam veya takip kodu kullanmaz. Yazı tipleri dahil tüm dosyalar kendi sunucumuzdan yüklenir. Kişisel veri yalnızca formlara yazdıklarınızdan ve araç sahiplerinin dijital profillerinden oluşur.</p>

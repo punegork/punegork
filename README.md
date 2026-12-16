@@ -57,6 +57,7 @@ Panelde **Sahipler** bölümünden bir birime (001–009) sahip oluşturun. Sist
 
 ## Fiyatlar
 Standart 300.000 TL, lansman serisi (9 adet) 230.000 TL: `src/content.py` başındaki sabitler.
+Şu an sitede gizli: `SHOW_PRICE = False`. Geri koymak için `True` yapıp build alın.
 
 ## Yerel test
 ```bash

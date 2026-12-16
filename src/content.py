@@ -1,5 +1,8 @@
 """Raven verileri."""
 
+# Fiyat sitede gösterilsin mi? Geri koymak için True yapıp build alın.
+SHOW_PRICE = False
+
 PRICE_STD_TR, PRICE_STD_EN = "300.000 TL", "TRY 300,000"
 PRICE_LAUNCH_TR, PRICE_LAUNCH_EN = "230.000 TL", "TRY 230,000"
 ADV_TR, ADV_EN = "70.000 TL", "TRY 70,000"
