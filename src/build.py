@@ -353,7 +353,11 @@ def hero_bikes():
             ss = ", ".join(f"{r}-ring-{side}-{w}.webp?v={VER} {w}w" for w in ring_ws)
             return f'<img class="wh {side}" src="{r}-ring-{side}-420.webp?v={VER}" srcset="{ss}" sizes="(max-width:820px) 38vw, 20vw" alt="" width="{ring_ws[-1]}" height="{ring_ws[-1]}"{"" if hidden else " fetchpriority=\"high\""}>'
         bs = ", ".join(f"{r}-body-{w}.webp?v={VER} {w}w" for w in (700, 1200, 1608))
-        body = f'<img class="body" src="{r}-body-1200.webp?v={VER}" srcset="{bs}" sizes="(max-width:820px) 118vw, 62vw" alt="{alt}" width="1608" height="967"{" loading=\"lazy\"" if hidden else " fetchpriority=\"high\""}>'
+        # Süspansiyon animasyonu: aynı gövde render'ı üç clip-path katmanı (sa = salıncak, gövde, fl = maşa); site.js hareket ettirir
+        def layer(c, a, aria=""):
+            return f'<img class="{c}" src="{r}-body-1200.webp?v={VER}" srcset="{bs}" sizes="(max-width:820px) 118vw, 62vw" alt="{a}"{aria} width="1608" height="967"{" loading=\"lazy\"" if hidden else " fetchpriority=\"high\""}>'
+        hid = ' aria-hidden="true"'
+        body = layer("body sa", "", hid) + layer("body", alt) + layer("body fl", "", hid)
         return f'<div class="rider {cls}"{" aria-hidden=\"true\"" if hidden else ""}><span class="gshadow" aria-hidden="true"></span><div class="bike">{ring("rear")}{ring("front")}{body}</div></div>'
     road = '<div class="road" aria-hidden="true"><div class="asph"><i class="lane"></i></div><div class="dirt"></div></div>'
     return ('<div class="bk">' + road
